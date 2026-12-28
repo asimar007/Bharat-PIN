@@ -28,10 +28,14 @@ export default function ShareModal({
   const shareUrl = `${appUrl}/map?pin=${location.digiPin}`;
   const shareText = `Find my location on Bharat Pin: ${location.digiPin}`;
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(shareUrl);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy to clipboard:", error);
+    }
   };
 
   const shareOnWhatsApp = () => {

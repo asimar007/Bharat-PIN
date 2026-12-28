@@ -2,6 +2,7 @@ import { Logo } from "@/components/logo";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import React from "react";
+import { Link } from "react-router";
 
 const menuItems = [
   { name: "Features", href: "#features" },
@@ -21,13 +22,13 @@ export const HeroHeader = () => {
         <div className="mx-auto max-w-6xl px-6 transition-all duration-300">
           <div className="relative flex flex-wrap items-center justify-between gap-6 py-3 lg:gap-0 lg:py-4">
             <div className="flex w-full items-center justify-between gap-12 lg:w-auto">
-              <a
-                href="/"
+              <Link
+                to="/"
                 aria-label="home"
                 className="flex items-center space-x-2"
               >
                 <Logo />
-              </a>
+              </Link>
 
               <button
                 onClick={() => setMenuState(!menuState)}
@@ -71,9 +72,9 @@ export const HeroHeader = () => {
               </div>
               <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
                 <Button asChild size="sm">
-                  <a href="/map">
+                  <Link to="/map">
                     <span>Get Your PIN</span>
-                  </a>
+                  </Link>
                 </Button>
               </div>
             </div>

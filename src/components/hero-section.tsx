@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { HeroHeader } from "./header";
 import { InfiniteSlider } from "@/components/ui/infinite-slider";
@@ -25,9 +26,9 @@ export default function HeroSection() {
 
                 <div className="mt-12 flex flex-col items-center justify-center gap-2 sm:flex-row lg:justify-start">
                   <Button asChild size="lg" className="px-5 text-base">
-                    <a href="/map">
+                    <Link to="/map">
                       <span className="text-nowrap">Get Your Bharat PIN</span>
-                    </a>
+                    </Link>
                   </Button>
                   <Button
                     asChild

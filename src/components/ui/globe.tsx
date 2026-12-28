@@ -45,7 +45,6 @@ export function Globe({
   const [ref, { width }] = useMeasure(); // Measure the container width
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointerInteracting = useRef<number | null>(null);
-  const pointerInteractionMovement = useRef(0);
 
   const r = useMotionValue(0);
   const rs = useSpring(r, {
@@ -64,7 +63,7 @@ export function Globe({
   const updateMovement = (clientX: number) => {
     if (pointerInteracting.current !== null) {
       const delta = clientX - pointerInteracting.current;
-      pointerInteractionMovement.current = delta;
+      pointerInteracting.current = clientX; // measure the next move from here, not from drag start
       r.set(r.get() + delta / MOVEMENT_DAMPING);
     }
   };
@@ -111,7 +110,6 @@ export function Globe({
         )}
         ref={canvasRef}
         onPointerDown={(e) => {
-          pointerInteracting.current = e.clientX;
           updatePointerInteraction(e.clientX);
         }}
         onPointerUp={() => updatePointerInteraction(null)}

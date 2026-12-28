@@ -69,6 +69,8 @@ export function useAddress(lat: number, lng: number) {
     gcTime: 10 * 60 * 1000, // 10 minutes
     refetchOnWindowFocus: false,
     enabled: !!lat && !!lng,
-    retry: 3,
+    // Retrying a 429 only digs deeper into Nominatim's 1 request/second limit.
+    retry: (failureCount, error) =>
+      !error.message.startsWith("Too many requests") && failureCount < 3,
   });
 }
