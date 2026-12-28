@@ -1,6 +1,6 @@
 import type { PinLocation } from "../types";
 
-const DIGIPIN_GRID = [
+export const DIGIPIN_GRID = [
   ["F", "C", "9", "8"],
   ["J", "3", "2", "7"],
   ["K", "4", "5", "6"],
