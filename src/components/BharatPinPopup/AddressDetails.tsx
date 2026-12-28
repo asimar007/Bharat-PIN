@@ -1,4 +1,4 @@
-import { Home, Map, Mailbox, Flag, type LucideIcon } from "lucide-react";
+import { House, Map, Mailbox, Flag, type LucideIcon } from "lucide-react";
 import type { Address } from "../../hooks/useAddress";
 
 type DetailItemProps = {
@@ -28,7 +28,7 @@ export default function AddressDetails({ address }: { address: Address }) {
   return (
     <div className="bg-gray-50 rounded-lg p-2 space-y-1">
       <DetailItem
-        icon={Home}
+        icon={House}
         label="Town"
         value={address.county || address.neighbourhood}
         iconColor="text-gray-600"

@@ -2,7 +2,7 @@ import "./utils/leafletIconFix";
 import "leaflet/dist/leaflet.css";
 import MapPage from "./pages/MapPage";
 import HomePage from "./pages/HomePage";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router";
 
 export default function App() {
   return (

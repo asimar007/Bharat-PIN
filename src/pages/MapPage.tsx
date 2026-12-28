@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { getDigiPin, getLatLngFromDigiPin } from "../utils/digipin";
 import { useIndiaBorder } from "../hooks/useIndiaBorder";
 import MapWrapper from "../components/MapWrapper";

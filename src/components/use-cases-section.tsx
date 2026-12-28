@@ -1,5 +1,5 @@
 import React from "react";
-import { Hospital, Package, Navigation2 } from "lucide-react";
+import { Hospital, Package, NavigationVertical } from "lucide-react";
 
 export function UseCasesSection() {
   return (
@@ -31,7 +31,7 @@ export function UseCasesSection() {
               description: "Accurate last-mile delivery to exact locations",
             },
             {
-              icon: <Navigation2 className="h-6 w-6" />,
+              icon: <NavigationVertical className="h-6 w-6" />,
               title: "Accurate Navigation",
               description:
                 "Navigate to precise spots without traditional addresses",

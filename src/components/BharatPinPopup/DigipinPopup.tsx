@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { MapPin, Copy, CheckCircle, X } from "lucide-react";
+import { MapPin, Copy, CircleCheckBig, X } from "lucide-react";
 import { useAddress } from "../../hooks/useAddress";
 import AddressDetails from "./AddressDetails";
 import type { PinLocation } from "../../types";
@@ -64,7 +64,7 @@ export default function DigipinPopup({
         >
           {copied ? (
             <>
-              <CheckCircle className="w-3 h-3" />
+              <CircleCheckBig className="w-3 h-3" />
               Copied!
             </>
           ) : (
