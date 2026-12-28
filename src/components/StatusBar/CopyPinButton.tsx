@@ -28,7 +28,7 @@ export default function CopyPinButton({ text }: { text: string }) {
       ) : (
         <>
           <Copy className="w-4 h-4" />
-          {copied ? "Copied!" : "Quick Copy"}
+          Quick Copy
         </>
       )}
     </button>
