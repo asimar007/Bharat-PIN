@@ -3,7 +3,7 @@ import { FeaturesSection } from "@/components/FeaturesSection";
 import { UseCasesSection } from "@/components/UseCasesSection";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
 import { About } from "@/components/About";
-import WorldMapDemo from "@/components/WorldMapDemo";
+import { Footer } from "@/components/Footer";
 
 export default function HomePage() {
   return (
@@ -13,7 +13,7 @@ export default function HomePage() {
       <HowItWorksSection />
       <UseCasesSection />
       <About />
-      <WorldMapDemo />
+      <Footer />
     </>
   );
 }

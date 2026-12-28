@@ -1,7 +1,7 @@
 export const Logo = () => {
   return (
     <svg
-      fill="#c9cc1e"
+      fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 241 260"
       className="text-foreground h-8 w-auto"

@@ -4,14 +4,14 @@ import type { ManifestOptions, VitePWAOptions } from "vite-plugin-pwa";
 
 const DAY = 60 * 60 * 24;
 
-// Install metadata. Colours match the app's dark background (--background in src/index.css).
+// Install metadata. Colours match the app's background (--background in src/index.css).
 const manifest: Partial<ManifestOptions> = {
   name: "Bharat Pin",
   short_name: "BharatPin",
   description:
     "Find and share precise locations across India with Bharat Pin. Explore the map and get your Bharat PIN.",
-  theme_color: "#0a0a0a",
-  background_color: "#0a0a0a",
+  theme_color: "#ffffff",
+  background_color: "#ffffff",
   display: "standalone",
   icons: [
     { src: "/favicon.ico", sizes: "48x48 32x32 16x16", type: "image/x-icon" },

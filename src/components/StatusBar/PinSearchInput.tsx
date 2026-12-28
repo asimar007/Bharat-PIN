@@ -53,7 +53,7 @@ export default function PinSearchInput({
               variant="ghost"
               size="sm"
               onClick={handleClear}
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-white hover:text-black p-1 h-auto w-auto"
+              className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-black p-1 h-auto w-auto"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" />
