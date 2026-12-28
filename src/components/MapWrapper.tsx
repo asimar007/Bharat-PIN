@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import type { LatLng } from "../types";
 
-const MapUpdater = ({ center }) => {
+const MapUpdater = ({ center }: { center: LatLng }) => {
   const map = useMap();
 
   useEffect(() => {
@@ -13,7 +14,13 @@ const MapUpdater = ({ center }) => {
   return null;
 };
 
-export default function MapWrapper({ center, children }) {
+export default function MapWrapper({
+  center,
+  children,
+}: {
+  center: LatLng;
+  children?: React.ReactNode;
+}) {
   return (
     <MapContainer
       center={[center.lat, center.lng]}

@@ -1,11 +1,24 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryFunctionContext } from "@tanstack/react-query";
 
-const fetchAddress = async ({ queryKey }) => {
+export type Address = {
+  county?: string;
+  neighbourhood?: string;
+  state_district?: string;
+  city?: string;
+  postcode?: string;
+  state?: string;
+};
+
+type AddressQueryKey = ["address", { lat: number; lng: number }];
+
+const fetchAddress = async ({
+  queryKey,
+}: QueryFunctionContext<AddressQueryKey>): Promise<Address> => {
   const [_key, { lat, lng }] = queryKey;
 
   // Input validation
-  const latNum = parseFloat(lat);
-  const lngNum = parseFloat(lng);
+  const latNum = Number(lat);
+  const lngNum = Number(lng);
 
   if (
     isNaN(latNum) ||
@@ -39,7 +52,7 @@ const fetchAddress = async ({ queryKey }) => {
     const data = await response.json();
     return data.address;
   } catch (error) {
-    if (error.name === "AbortError") {
+    if (error instanceof Error && error.name === "AbortError") {
       throw new Error("Request timed out");
     }
     throw error;
@@ -48,18 +61,14 @@ const fetchAddress = async ({ queryKey }) => {
   }
 };
 
-export function useAddress(lat, lng) {
+export function useAddress(lat: number, lng: number) {
   return useQuery({
-    queryKey: ["address", { lat, lng }],
+    queryKey: ["address", { lat, lng }] as AddressQueryKey,
     queryFn: fetchAddress,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
     refetchOnWindowFocus: false,
     enabled: !!lat && !!lng,
-    retry: (failureCount, error) => {
-      // Don't retry on 404s (address not found)
-      if (error?.response?.status === 404) return false;
-      return failureCount < 3;
-    },
+    retry: 3,
   });
 }

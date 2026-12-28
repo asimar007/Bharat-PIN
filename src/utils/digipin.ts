@@ -12,7 +12,7 @@ const BOUNDS = {
   maxLon: 99.5,
 };
 
-export function getDigiPin(lat, lon) {
+export function getDigiPin(lat: number, lon: number): string {
   if (lat < BOUNDS.minLat || lat > BOUNDS.maxLat)
     throw new Error("Latitude out of range");
   if (lon < BOUNDS.minLon || lon > BOUNDS.maxLon)
@@ -51,7 +51,7 @@ export function getDigiPin(lat, lon) {
   return digiPin;
 }
 
-export function getLatLngFromDigiPin(digiPin) {
+export function getLatLngFromDigiPin(digiPin: string) {
   const pin = digiPin.replace(/-/g, "");
   if (pin.length !== 10) throw new Error("Invalid DIGIPIN");
 

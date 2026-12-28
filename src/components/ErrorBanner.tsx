@@ -1,4 +1,4 @@
-export default function ErrorBanner({ message }) {
+export default function ErrorBanner({ message }: { message: string | null }) {
   if (!message) return null;
 
   return (

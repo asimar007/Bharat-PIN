@@ -2,8 +2,17 @@ import React from "react";
 import { Share2 } from "lucide-react";
 import CopyPinButton from "./CopyPinButton";
 import PinSearchInput from "./PinSearchInput";
+import type { PinLocation } from "../../types";
 
-export default function StatusBar({ location, onSearchLocation, onShare }) {
+export default function StatusBar({
+  location,
+  onSearchLocation,
+  onShare,
+}: {
+  location: PinLocation;
+  onSearchLocation: (location: PinLocation) => void;
+  onShare: () => void;
+}) {
   return (
     <div className="bg-white border-t shadow-sm pb-safe">
       <div className="max-w-7xl mx-auto px-2 sm:px-4">

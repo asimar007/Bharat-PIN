@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
 
-export const Logo = ({ className, uniColor }) => {
+type LogoProps = { className?: string; uniColor?: boolean };
+
+export const Logo = ({ className, uniColor }: LogoProps) => {
   return (
     <svg
       fill={uniColor ? "currentColor" : "#c9cc1e"}
@@ -26,7 +28,7 @@ export const Logo = ({ className, uniColor }) => {
   );
 };
 
-export const LogoIcon = ({ className, uniColor }) => {
+export const LogoIcon = ({ className, uniColor }: LogoProps) => {
   return (
     <svg
       width="18"
@@ -57,7 +59,7 @@ export const LogoIcon = ({ className, uniColor }) => {
   );
 };
 
-export const LogoStroke = ({ className }) => {
+export const LogoStroke = ({ className }: LogoProps) => {
   return (
     <svg
       className={cn("size-7 w-7", className)}

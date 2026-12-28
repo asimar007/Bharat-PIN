@@ -3,8 +3,13 @@ import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getLatLngFromDigiPin } from "../../utils/digipin";
+import type { PinLocation } from "../../types";
 
-export default function PinSearchInput({ onSearch }) {
+export default function PinSearchInput({
+  onSearch,
+}: {
+  onSearch: (location: PinLocation) => void;
+}) {
   const [searchPin, setSearchPin] = useState("");
   const [error, setError] = useState("");
 

@@ -1,12 +1,18 @@
 import { useMapEvents } from "react-leaflet";
 import { getDigiPin } from "../../utils/digipin";
+import type { PinLocation } from "../../types";
 
-export default function MarkerEventHandler({ onSelect }) {
+export default function MarkerEventHandler({
+  onSelect,
+}: {
+  onSelect: (location: PinLocation) => void;
+}) {
   useMapEvents({
     click(e) {
+      const target = e.originalEvent.target as HTMLElement;
       if (
-        e.originalEvent.target.id === "current-location-button" ||
-        e.originalEvent.target.closest("#current-location-button")
+        target.id === "current-location-button" ||
+        target.closest("#current-location-button")
       ) {
         return;
       }

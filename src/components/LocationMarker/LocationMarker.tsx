@@ -2,8 +2,17 @@ import React from "react";
 import { Marker, Popup } from "react-leaflet";
 import DigipinPopup from "../BharatPinPopup/DigipinPopup";
 import MarkerEventHandler from "./MarkerEventHandler";
+import type { PinLocation } from "../../types";
 
-export default function LocationMarker({ location, onSelect, onClear }) {
+export default function LocationMarker({
+  location,
+  onSelect,
+  onClear,
+}: {
+  location: PinLocation | null;
+  onSelect: (location: PinLocation) => void;
+  onClear: () => void;
+}) {
   return (
     <>
       <MarkerEventHandler onSelect={onSelect} />

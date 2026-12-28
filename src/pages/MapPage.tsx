@@ -11,6 +11,8 @@ import StatusBar from "../components/StatusBar/StatusBar";
 import ErrorBanner from "../components/ErrorBanner";
 import OfflineIndicator from "../components/OfflineIndicator";
 import SEO from "../components/SEO";
+import type { LocationError } from "../components/CurrentLocationButton";
+import type { LatLng, PinLocation } from "../types";
 
 const initialPosition = { lat: 28.6448, lng: 77.216721 }; // Default Location (Delhi)
 
@@ -18,12 +20,12 @@ export default function MapPage() {
   const { data: indiaBorderGeoJSON } = useIndiaBorder();
   const initialDigiPin = getDigiPin(initialPosition.lat, initialPosition.lng);
 
-  const [selectedLocation, setSelectedLocation] = useState({
+  const [selectedLocation, setSelectedLocation] = useState<PinLocation | null>({
     ...initialPosition,
     digiPin: initialDigiPin,
   });
   const [mapPosition, setMapPosition] = useState(initialPosition);
-  const [locationError, setLocationError] = useState(null);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [searchParams] = useSearchParams();
 
@@ -45,14 +47,14 @@ export default function MapPage() {
     }
   }, [searchParams]);
 
-  const handleLocationFound = (latlng) => {
+  const handleLocationFound = (latlng: LatLng) => {
     setLocationError(null);
     const newDigiPin = getDigiPin(latlng.lat, latlng.lng);
     setSelectedLocation({ ...latlng, digiPin: newDigiPin });
     setMapPosition(latlng);
   };
 
-  const handleLocationError = (error) => {
+  const handleLocationError = (error: LocationError) => {
     console.error("Location error:", error);
     setLocationError(error.message);
     const defaultPin = getDigiPin(initialPosition.lat, initialPosition.lng);

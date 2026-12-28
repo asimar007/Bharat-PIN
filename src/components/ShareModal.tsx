@@ -9,8 +9,17 @@ import {
   CardTitle,
   CardDescription,
 } from "./ui/card";
+import type { PinLocation } from "../types";
 
-export default function ShareModal({ isOpen, onClose, location }) {
+export default function ShareModal({
+  isOpen,
+  onClose,
+  location,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  location: PinLocation | null;
+}) {
   const [isCopied, setIsCopied] = useState(false);
 
   if (!isOpen || !location) return null;

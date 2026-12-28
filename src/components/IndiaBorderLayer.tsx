@@ -1,6 +1,7 @@
 import { GeoJSON } from "react-leaflet";
+import type { GeoJsonObject } from "geojson";
 
-export default function IndiaBorderLayer({ data }) {
+export default function IndiaBorderLayer({ data }: { data?: GeoJsonObject }) {
   if (!data) return null;
 
   return (

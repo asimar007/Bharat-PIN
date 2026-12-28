@@ -2,8 +2,15 @@ import React, { useState } from "react";
 import { MapPin, Copy, CheckCircle, X } from "lucide-react";
 import { useAddress } from "../../hooks/useAddress";
 import AddressDetails from "./AddressDetails";
+import type { PinLocation } from "../../types";
 
-export default function DigipinPopup({ location, onClose }) {
+export default function DigipinPopup({
+  location,
+  onClose,
+}: {
+  location: PinLocation;
+  onClose: () => void;
+}) {
   const [copied, setCopied] = useState(false);
   const {
     data: address,

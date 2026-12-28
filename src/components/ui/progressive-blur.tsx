@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
+import { motion, type HTMLMotionProps } from "motion/react";
 
 export const GRADIENT_ANGLES = {
   top: 0,
@@ -15,7 +15,12 @@ export function ProgressiveBlur({
   className,
   blurIntensity = 0.25,
   ...props
-}) {
+}: {
+  direction?: keyof typeof GRADIENT_ANGLES;
+  blurLayers?: number;
+  className?: string;
+  blurIntensity?: number;
+} & HTMLMotionProps<"div">) {
   const layers = Math.max(blurLayers, 2);
   const segmentSize = 1 / (blurLayers + 1);
 

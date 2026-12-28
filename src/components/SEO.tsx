@@ -1,10 +1,18 @@
 import { useEffect } from "react";
 
-export default function SEO({ title, description }) {
+export default function SEO({
+  title,
+  description,
+}: {
+  title?: string;
+  description?: string;
+}) {
   useEffect(() => {
     if (title) document.title = title;
     if (description) {
-      let meta = document.querySelector('meta[name="description"]');
+      let meta = document.querySelector<HTMLMetaElement>(
+        'meta[name="description"]'
+      );
       if (!meta) {
         meta = document.createElement("meta");
         meta.name = "description";

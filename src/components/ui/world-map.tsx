@@ -2,9 +2,18 @@
 import { useRef } from "react";
 import { motion as Motion } from "motion/react";
 import DottedMap from "dotted-map";
+import type { LatLng } from "@/types";
 
-export default function WorldMap({ dots = [], lineColor = "#0ea5e9" }) {
-  const svgRef = useRef(null);
+type Point = { x: number; y: number };
+
+export default function WorldMap({
+  dots = [],
+  lineColor = "#0ea5e9",
+}: {
+  dots?: { start: LatLng; end: LatLng }[];
+  lineColor?: string;
+}) {
+  const svgRef = useRef<SVGSVGElement>(null);
   const map = new DottedMap({ height: 100, grid: "diagonal" });
 
   const svgMap = map.getSVG({
@@ -14,13 +23,13 @@ export default function WorldMap({ dots = [], lineColor = "#0ea5e9" }) {
     backgroundColor: "transparent",
   });
 
-  const projectPoint = (lat, lng) => {
+  const projectPoint = (lat: number, lng: number): Point => {
     const x = (lng + 180) * (800 / 360);
     const y = (90 - lat) * (400 / 180);
     return { x, y };
   };
 
-  const createCurvedPath = (start, end) => {
+  const createCurvedPath = (start: Point, end: Point) => {
     const midX = (start.x + end.x) / 2;
     const midY = Math.min(start.y, end.y) - 50;
     return `M ${start.x} ${start.y} Q ${midX} ${midY} ${end.x} ${end.y}`;

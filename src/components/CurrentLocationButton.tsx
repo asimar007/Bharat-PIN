@@ -1,11 +1,20 @@
 import React from "react";
 import { useMap } from "react-leaflet";
 import { LocateFixed } from "lucide-react";
+import type { ErrorEvent, LocationEvent } from "leaflet";
+import type { LatLng } from "../types";
 
-const CurrentLocationButton = ({ onLocationFound, onLocationError }) => {
+export type LocationError = { message: string; code: number };
+
+type Props = {
+  onLocationFound: (latlng: LatLng) => void;
+  onLocationError: (error: LocationError) => void;
+};
+
+const CurrentLocationButton = ({ onLocationFound, onLocationError }: Props) => {
   const map = useMap();
 
-  const getErrorMessage = (error) => {
+  const getErrorMessage = (error: ErrorEvent) => {
     switch (error.code) {
       case 1:
         return "Location access denied. Using default location.";
@@ -18,7 +27,7 @@ const CurrentLocationButton = ({ onLocationFound, onLocationError }) => {
     }
   };
 
-  const locateUser = (e) => {
+  const locateUser = (e: React.MouseEvent) => {
     e.stopPropagation();
 
     // First check if geolocation is supported
@@ -39,11 +48,11 @@ const CurrentLocationButton = ({ onLocationFound, onLocationError }) => {
         timeout: 10000,
         maximumAge: 0,
       })
-      .on("locationfound", function (e) {
+      .on("locationfound", function (e: LocationEvent) {
         onLocationFound(e.latlng);
         map.flyTo(e.latlng, map.getZoom());
       })
-      .on("locationerror", function (e) {
+      .on("locationerror", function (e: ErrorEvent) {
         const errorMessage = getErrorMessage(e);
         onLocationError({ message: errorMessage, code: e.code });
       });

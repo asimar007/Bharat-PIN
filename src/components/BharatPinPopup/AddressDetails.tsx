@@ -1,6 +1,14 @@
-import { Home, Map, Mailbox, Flag } from "lucide-react";
+import { Home, Map, Mailbox, Flag, type LucideIcon } from "lucide-react";
+import type { Address } from "../../hooks/useAddress";
 
-const DetailItem = ({ icon, label, value, iconColor }) => {
+type DetailItemProps = {
+  icon: LucideIcon;
+  label: string;
+  value?: string;
+  iconColor: string;
+};
+
+const DetailItem = ({ icon, label, value, iconColor }: DetailItemProps) => {
   const Icon = icon;
   return (
     <div className="flex items-center space-x-2 py-1">
@@ -15,7 +23,7 @@ const DetailItem = ({ icon, label, value, iconColor }) => {
   );
 };
 
-export default function AddressDetails({ address }) {
+export default function AddressDetails({ address }: { address: Address }) {
   //console.log(address);
   return (
     <div className="bg-gray-50 rounded-lg p-2 space-y-1">
