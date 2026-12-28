@@ -71,16 +71,18 @@ export function Globe({ className }: { className?: string }) {
 
   useEffect(() => {
     // Wait for the width to be available (container rendered)
-    if (width === 0 || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    if (width === 0 || !canvas) return;
 
-    const globe = createGlobe(canvasRef.current, {
+    const globe = createGlobe(canvas, {
       ...GLOBE_CONFIG,
       width,
       height: width,
     });
 
-    // cobe v2 dropped onRender: drive frames ourselves
-    let frame = requestAnimationFrame(function render() {
+    // cobe v2 dropped onRender: drive frames ourselves, but only while the globe is on screen
+    let frame = 0;
+    const render = () => {
       if (!pointerInteracting.current && !reducedMotion) phiRef.current += 0.002;
       globe.update({
         phi: phiRef.current + rs.get(),
@@ -88,10 +90,16 @@ export function Globe({ className }: { className?: string }) {
         height: width,
       });
       frame = requestAnimationFrame(render);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      cancelAnimationFrame(frame);
+      if (entries.at(-1)?.isIntersecting) frame = requestAnimationFrame(render);
     });
+    observer.observe(canvas);
 
-    setTimeout(() => (canvasRef.current!.style.opacity = "1"), 0);
+    setTimeout(() => (canvas.style.opacity = "1"), 0);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       globe.destroy();
     };

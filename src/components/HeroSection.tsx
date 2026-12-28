@@ -1,9 +1,17 @@
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { HeroHeader } from "./HeroHeader";
-import { InfiniteSlider } from "@/components/ui/infinite-slider";
 import { Globe } from "@/components/ui/globe";
 import { GITHUB_URL } from "@/lib/links";
+
+const techStack = [
+  { name: "Vercel", logo: "/logos/vercel.svg", height: "h-5" },
+  { name: "React.js", logo: "/logos/react.svg", height: "h-6" },
+  { name: "GitHub", logo: "/logos/github.svg", height: "h-6" },
+  { name: "Vite", logo: "/logos/vite.svg", height: "h-6" },
+  { name: "TailwindCSS", logo: "/logos/tailwindcss.svg", height: "h-6" },
+  { name: "TanStack Query", logo: "/logos/tanstack.svg", height: "h-7" },
+];
 
 export default function HeroSection() {
   return (
@@ -58,56 +66,29 @@ export default function HeroSection() {
                 <p className="text-end text-sm">The Tech Stack</p>
               </div>
               <div className="relative py-6 md:min-w-0 md:flex-1">
-                <InfiniteSlider speedOnHover={20} speed={40} gap={112}>
-                  <div className="flex items-center gap-2">
-                    <img
-                      className="h-5 w-fit brightness-0"
-                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg"
-                      alt="Vercel Logo"
-                    />
-                    <span className="font-medium text-sm">Vercel</span>
+                <div className="overflow-hidden">
+                  {/* Two identical copies: moving left by one copy loops without a jump. */}
+                  <div className="flex w-max motion-safe:animate-marquee hover:[animation-play-state:paused]">
+                    {[false, true].map((isCopy) => (
+                      <div
+                        key={String(isCopy)}
+                        aria-hidden={isCopy}
+                        className="flex shrink-0 gap-28 pr-28"
+                      >
+                        {techStack.map(({ name, logo, height }) => (
+                          <div key={name} className="flex items-center gap-2">
+                            <img
+                              className={`${height} w-fit brightness-0`}
+                              src={logo}
+                              alt=""
+                            />
+                            <span className="font-medium text-sm">{name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <img
-                      className="h-6 w-fit brightness-0"
-                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
-                      alt="React.js Logo"
-                    />
-                    <span className="font-medium text-sm">React.js</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <img
-                      className="h-6 w-fit brightness-0"
-                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
-                      alt="GitHub Logo"
-                    />
-                    <span className="font-medium text-sm">GitHub</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <img
-                      className="h-6 w-fit brightness-0"
-                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-plain.svg"
-                      alt="Vite.js Logo"
-                    />
-                    <span className="font-medium text-sm">Vite</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <img
-                      className="h-6 w-fit brightness-0"
-                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg"
-                      alt="TailwindCSS Logo"
-                    />
-                    <span className="font-medium text-sm">TailwindCSS</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <img
-                      className="h-7 w-fit brightness-0"
-                      src="https://tanstack.com/images/logos/logo-black.svg"
-                      alt="TanStack Logo"
-                    />
-                    <span className="font-medium text-sm">TanStack Query</span>
-                  </div>
-                </InfiniteSlider>
+                </div>
 
                 <div className="bg-linear-to-r from-background absolute inset-y-0 left-0 w-20"></div>
                 <div className="bg-linear-to-l from-background absolute inset-y-0 right-0 w-20"></div>

@@ -22,6 +22,7 @@ export default function WorldMap({
       <img
         // Pre-rendered once with dotted-map ({ height: 100, grid: "diagonal" }, radius 0.28,
         // color #afb0b1, circle); building it at runtime froze the page for seconds.
+        loading="lazy"
         src="/world-dots.svg"
         className="h-full w-full [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)] pointer-events-none select-none"
         alt="world map"

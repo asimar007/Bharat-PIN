@@ -146,6 +146,13 @@ html {
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
+  --animate-marquee: marquee 31s linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   --color-electric-blue: #0098f2;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
