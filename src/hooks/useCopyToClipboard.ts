@@ -11,6 +11,8 @@ export function useCopyToClipboard(resetMs: number) {
       setTimeout(() => setCopied(false), resetMs);
     } catch (error) {
       console.error("Failed to copy to clipboard:", error);
+      // Some in-app browsers block the clipboard: show the text so it can be copied by hand.
+      window.prompt("Could not copy. Copy it from here:", text);
     }
   };
 

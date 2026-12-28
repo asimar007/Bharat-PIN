@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import QRCode from "react-qr-code";
 import { Copy, Share2, X, Check } from "lucide-react";
 import { Button } from "./ui/button";
@@ -12,17 +13,20 @@ import type { PinLocation } from "../types";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 
 export default function ShareModal({
-  isOpen,
   onClose,
   location,
 }: {
-  isOpen: boolean;
   onClose: () => void;
-  location: PinLocation | null;
+  location: PinLocation;
 }) {
   const { copied: isCopied, copy } = useCopyToClipboard(2000);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  if (!isOpen || !location) return null;
+  // showModal() gives Escape, focus handling and a backdrop. It throws on some browsers if the
+  // dialog is already open, which happens in StrictMode, where effects run twice.
+  useEffect(() => {
+    if (!dialogRef.current?.open) dialogRef.current?.showModal();
+  }, []);
 
   const appUrl = window.location.origin;
   const shareUrl = `${appUrl}/map?pin=${location.digiPin}`;
@@ -43,19 +47,27 @@ export default function ShareModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md">
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      // The dialog's padding and backdrop count as the dialog itself; the card does not.
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      aria-labelledby="share-title"
+      className="m-auto max-h-full w-full max-w-120 bg-transparent p-4 backdrop:bg-black/50 backdrop:backdrop-blur-sm animate-in fade-in duration-200"
+    >
+      <div className="relative">
         <Button
           variant="ghost"
           size="icon"
           className="absolute right-2 top-2 z-10 text-gray-500 hover:text-black bg-white/50 hover:bg-white rounded-full transition-colors"
-          onClick={onClose}
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Close"
         >
           <X className="h-4 w-4" />
         </Button>
         <Card className="w-full shadow-2xl border-2 border-black/5">
           <CardHeader className="text-center pb-2">
-            <CardTitle className="text-2xl font-bold tracking-tight">
+            <CardTitle id="share-title" className="text-2xl font-bold tracking-tight">
               Share Location
             </CardTitle>
             <CardDescription className="text-base text-gray-600">
@@ -115,6 +127,6 @@ export default function ShareModal({
           </CardContent>
         </Card>
       </div>
-    </div>
+    </dialog>
   );
 }

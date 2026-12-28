@@ -111,11 +111,12 @@ export default function MapPage() {
             onShare={() => setIsShareModalOpen(true)}
           />
         </div>
-        <ShareModal
-          isOpen={isShareModalOpen}
-          onClose={() => setIsShareModalOpen(false)}
-          location={selectedLocation}
-        />
+        {isShareModalOpen && (
+          <ShareModal
+            onClose={() => setIsShareModalOpen(false)}
+            location={selectedLocation}
+          />
+        )}
       </div>
     </>
   );
