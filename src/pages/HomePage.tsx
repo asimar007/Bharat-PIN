@@ -1,11 +1,11 @@
-import HeroSection from "@/components/hero-section";
-import { FeaturesSection } from "@/components/features-section";
-import { UseCasesSection } from "@/components/use-cases-section";
-import { HowItWorksSection } from "@/components/how-it-works-section";
-import { About } from "@/components/about";
-import WorldMapDemo from "@/components/hero-map";
+import HeroSection from "@/components/HeroSection";
+import { FeaturesSection } from "@/components/FeaturesSection";
+import { UseCasesSection } from "@/components/UseCasesSection";
+import { HowItWorksSection } from "@/components/HowItWorksSection";
+import { About } from "@/components/About";
+import WorldMapDemo from "@/components/WorldMapDemo";
 
-export default function Home() {
+export default function HomePage() {
   return (
     <>
       <HeroSection />
