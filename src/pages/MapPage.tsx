@@ -100,7 +100,7 @@ export default function MapPage() {
         </div>
 
         {selectedLocation && (
-          <div className="w-full flex-shrink-0 safe-area-inset-bottom">
+          <div className="w-full flex-shrink-0">
             <StatusBar
               location={selectedLocation}
               onSearchLocation={(loc) => {

@@ -1,4 +1,3 @@
-'use client';;
 import { cn } from '@/lib/utils';
 import { useMotionValue, animate, motion } from 'motion/react';
 import { useState, useEffect } from 'react';
@@ -9,30 +8,25 @@ export function InfiniteSlider({
   gap = 16,
   speed = 100,
   speedOnHover,
-  direction = 'horizontal',
-  reverse = false,
   className
 }: {
   children: React.ReactNode;
   gap?: number;
   speed?: number;
   speedOnHover?: number;
-  direction?: 'horizontal' | 'vertical';
-  reverse?: boolean;
   className?: string;
 }) {
   const [currentSpeed, setCurrentSpeed] = useState(speed);
-  const [ref, { width, height }] = useMeasure();
+  const [ref, { width }] = useMeasure();
   const translation = useMotionValue(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [key, setKey] = useState(0);
 
   useEffect(() => {
     let controls: ReturnType<typeof animate> | undefined;
-    const size = direction === 'horizontal' ? width : height;
-    const contentSize = size + gap;
-    const from = reverse ? -contentSize / 2 : 0;
-    const to = reverse ? 0 : -contentSize / 2;
+    const contentSize = width + gap;
+    const from = 0;
+    const to = -contentSize / 2;
 
     const distanceToTravel = Math.abs(to - from);
     const duration = distanceToTravel / currentSpeed;
@@ -68,11 +62,8 @@ export function InfiniteSlider({
     translation,
     currentSpeed,
     width,
-    height,
     gap,
     isTransitioning,
-    direction,
-    reverse,
   ]);
 
   const hoverProps = speedOnHover
@@ -93,11 +84,8 @@ export function InfiniteSlider({
       <motion.div
         className='flex w-max'
         style={{
-          ...(direction === 'horizontal'
-            ? { x: translation }
-            : { y: translation }),
+          x: translation,
           gap: `${gap}px`,
-          flexDirection: direction === 'horizontal' ? 'row' : 'column',
         }}
         ref={ref}
         {...hoverProps}>

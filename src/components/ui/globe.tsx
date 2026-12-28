@@ -34,13 +34,7 @@ const GLOBE_CONFIG: COBEOptions = {
   ],
 };
 
-export function Globe({
-  className,
-  config = GLOBE_CONFIG,
-}: {
-  className?: string;
-  config?: COBEOptions;
-}) {
+export function Globe({ className }: { className?: string }) {
   const phiRef = useRef(0);
   const [ref, { width }] = useMeasure(); // Measure the container width
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -73,7 +67,7 @@ export function Globe({
     if (width === 0 || !canvasRef.current) return;
 
     const globe = createGlobe(canvasRef.current, {
-      ...config,
+      ...GLOBE_CONFIG,
       width: width * 2,
       height: width * 2,
     });
@@ -94,7 +88,7 @@ export function Globe({
       cancelAnimationFrame(frame);
       globe.destroy();
     };
-  }, [rs, config, width]); // Re-run when width changes
+  }, [rs, width]); // Re-run when width changes
 
   return (
     <div

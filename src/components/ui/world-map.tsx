@@ -1,15 +1,14 @@
-"use client";
 import { motion as Motion } from "motion/react";
 import type { LatLng } from "@/types";
 
 type Point = { x: number; y: number };
 
+const LINE_COLOR = "#0ea5e9";
+
 export default function WorldMap({
-  dots = [],
-  lineColor = "#0ea5e9",
+  dots,
 }: {
-  dots?: { start: LatLng; end: LatLng }[];
-  lineColor?: string;
+  dots: { start: LatLng; end: LatLng }[];
 }) {
   const projectPoint = (lat: number, lng: number): Point => {
     const x = (lng + 180) * (800 / 360);
@@ -69,8 +68,8 @@ export default function WorldMap({
         <defs>
           <linearGradient id="path-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="white" stopOpacity="0" />
-            <stop offset="5%" stopColor={lineColor} stopOpacity="1" />
-            <stop offset="95%" stopColor={lineColor} stopOpacity="1" />
+            <stop offset="5%" stopColor={LINE_COLOR} stopOpacity="1" />
+            <stop offset="95%" stopColor={LINE_COLOR} stopOpacity="1" />
             <stop offset="100%" stopColor="white" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -82,13 +81,13 @@ export default function WorldMap({
                 cx={projectPoint(dot.start.lat, dot.start.lng).x}
                 cy={projectPoint(dot.start.lat, dot.start.lng).y}
                 r="2"
-                fill={lineColor}
+                fill={LINE_COLOR}
               />
               <circle
                 cx={projectPoint(dot.start.lat, dot.start.lng).x}
                 cy={projectPoint(dot.start.lat, dot.start.lng).y}
                 r="2"
-                fill={lineColor}
+                fill={LINE_COLOR}
                 opacity="0.5"
               >
                 <animate
@@ -114,13 +113,13 @@ export default function WorldMap({
                 cx={projectPoint(dot.end.lat, dot.end.lng).x}
                 cy={projectPoint(dot.end.lat, dot.end.lng).y}
                 r="2"
-                fill={lineColor}
+                fill={LINE_COLOR}
               />
               <circle
                 cx={projectPoint(dot.end.lat, dot.end.lng).x}
                 cy={projectPoint(dot.end.lat, dot.end.lng).y}
                 r="2"
-                fill={lineColor}
+                fill={LINE_COLOR}
                 opacity="0.5"
               >
                 <animate

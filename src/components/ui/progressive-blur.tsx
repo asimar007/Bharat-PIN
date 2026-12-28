@@ -1,8 +1,7 @@
-"use client";
 import { cn } from "@/lib/utils";
 import { motion, type HTMLMotionProps } from "motion/react";
 
-export const GRADIENT_ANGLES = {
+const GRADIENT_ANGLES = {
   top: 0,
   right: 90,
   bottom: 180,

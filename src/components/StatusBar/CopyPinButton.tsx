@@ -23,7 +23,7 @@ export default function CopyPinButton({ text }: { text: string }) {
       {copied ? (
         <>
           <Check className="w-4 h-4" />
-          <span className="hidden xs:inline">Copied!</span>
+          Copied!
         </>
       ) : (
         <>
