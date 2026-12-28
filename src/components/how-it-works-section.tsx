@@ -1,4 +1,3 @@
-import React from "react";
 import { Map as MapIcon, Code, MapPin, Users } from "lucide-react";
 
 export function HowItWorksSection() {

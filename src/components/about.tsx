@@ -1,5 +1,3 @@
-import React from "react";
-
 export function About() {
   return (
     <section id="about" className="py-24 bg-background">

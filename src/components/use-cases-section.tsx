@@ -1,4 +1,3 @@
-import React from "react";
 import { Hospital, Package, NavigationVertical } from "lucide-react";
 
 export function UseCasesSection() {

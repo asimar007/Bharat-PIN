@@ -1,4 +1,3 @@
-import React from "react";
 import { Share2 } from "lucide-react";
 import CopyPinButton from "./CopyPinButton";
 import PinSearchInput from "./PinSearchInput";

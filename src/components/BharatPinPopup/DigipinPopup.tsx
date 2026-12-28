@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { MapPin, Copy, CircleCheckBig, X } from "lucide-react";
 import { useAddress } from "../../hooks/useAddress";
 import AddressDetails from "./AddressDetails";

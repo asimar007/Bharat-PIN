@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import QRCode from "react-qr-code";
 import { Copy, Share2, X, Check } from "lucide-react";
 import { Button } from "./ui/button";

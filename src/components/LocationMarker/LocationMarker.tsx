@@ -1,4 +1,3 @@
-import React from "react";
 import { Marker, Popup } from "react-leaflet";
 import DigipinPopup from "../BharatPinPopup/DigipinPopup";
 import MarkerEventHandler from "./MarkerEventHandler";
