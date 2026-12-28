@@ -7,6 +7,13 @@ import { BrowserRouter } from "react-router";
 
 const queryClient = new QueryClient();
 
+// After a deploy, an open tab may ask for a lazy-loaded page chunk that no longer exists.
+// Reload to fetch the new build instead of crashing (https://vite.dev/guide/build#load-error-handling).
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  window.location.reload();
+});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
