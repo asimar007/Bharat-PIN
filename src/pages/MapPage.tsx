@@ -38,6 +38,7 @@ export default function MapPage() {
         const lng = parseFloat(coords.longitude);
         const location = { lat, lng, digiPin: pin };
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- sync map to ?pin= URL param
         setSelectedLocation(location);
         setMapPosition({ lat, lng });
       } catch (err) {

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import QRCode from "react-qr-code";
-import { Copy, Share2, Twitter, X, Check } from "lucide-react";
+import { Copy, Share2, X, Check } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Card,
@@ -112,7 +112,9 @@ export default function ShareModal({
                 variant="outline"
                 className="col-span-2 border-2 h-11 hover:bg-gray-50 hover:text-black transition-all flex items-center gap-2"
               >
-                <Twitter className="w-4 h-4" />
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
                 Share on X
               </Button>
             </div>

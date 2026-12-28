@@ -23,7 +23,7 @@ const fetchIndiaBorder = async (): Promise<GeoJsonObject> => {
     return await response.json();
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("Map data request timed out");
+      throw new Error("Map data request timed out", { cause: error });
     }
     throw error;
   } finally {

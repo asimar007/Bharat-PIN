@@ -53,7 +53,7 @@ const fetchAddress = async ({
     return data.address;
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("Request timed out");
+      throw new Error("Request timed out", { cause: error });
     }
     throw error;
   } finally {

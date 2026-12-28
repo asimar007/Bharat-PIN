@@ -10,7 +10,6 @@ const MOVEMENT_DAMPING = 1400;
 const GLOBE_CONFIG: COBEOptions = {
   width: 800,
   height: 800,
-  onRender: () => {},
   devicePixelRatio: 2,
   phi: 0,
   theta: 0.3,
@@ -78,16 +77,22 @@ export function Globe({
       ...config,
       width: width * 2,
       height: width * 2,
-      onRender: (state) => {
-        if (!pointerInteracting.current) phiRef.current += 0.005;
-        state.phi = phiRef.current + rs.get();
-        state.width = width * 2;
-        state.height = width * 2;
-      },
+    });
+
+    // cobe v2 dropped onRender: drive frames ourselves
+    let frame = requestAnimationFrame(function render() {
+      if (!pointerInteracting.current) phiRef.current += 0.005;
+      globe.update({
+        phi: phiRef.current + rs.get(),
+        width: width * 2,
+        height: width * 2,
+      });
+      frame = requestAnimationFrame(render);
     });
 
     setTimeout(() => (canvasRef.current!.style.opacity = "1"), 0);
     return () => {
+      cancelAnimationFrame(frame);
       globe.destroy();
     };
   }, [rs, config, width]); // Re-run when width changes
