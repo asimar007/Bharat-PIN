@@ -4,7 +4,7 @@
 
 ## 🌐 Live
 
-🔗 https://bharat-pin.asimsk.online/
+🔗 https://bharat-pin.asimx.site/
 
 ## 📌 Project Description
 
