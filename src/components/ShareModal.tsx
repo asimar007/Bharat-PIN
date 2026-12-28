@@ -1,4 +1,3 @@
-import { useState } from "react";
 import QRCode from "react-qr-code";
 import { Copy, Share2, X, Check } from "lucide-react";
 import { Button } from "./ui/button";
@@ -10,6 +9,7 @@ import {
   CardDescription,
 } from "./ui/card";
 import type { PinLocation } from "../types";
+import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 
 export default function ShareModal({
   isOpen,
@@ -20,23 +20,13 @@ export default function ShareModal({
   onClose: () => void;
   location: PinLocation | null;
 }) {
-  const [isCopied, setIsCopied] = useState(false);
+  const { copied: isCopied, copy } = useCopyToClipboard(2000);
 
   if (!isOpen || !location) return null;
 
   const appUrl = window.location.origin;
   const shareUrl = `${appUrl}/map?pin=${location.digiPin}`;
   const shareText = `Find my location on Bharat Pin: ${location.digiPin}`;
-
-  const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy to clipboard:", error);
-    }
-  };
 
   const shareOnWhatsApp = () => {
     const url = `https://wa.me/?text=${encodeURIComponent(
@@ -93,7 +83,7 @@ export default function ShareModal({
 
             <div className="grid grid-cols-2 gap-3 w-full mt-2">
               <Button
-                onClick={copyToClipboard}
+                onClick={() => copy(shareUrl)}
                 variant="outline"
                 className="flex items-center gap-2 border-2 h-11 hover:bg-gray-50 hover:text-black transition-all"
               >

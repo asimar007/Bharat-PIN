@@ -1,7 +1,65 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { VitePWA } from "vite-plugin-pwa";
+import { VitePWA, type ManifestOptions, type VitePWAOptions } from "vite-plugin-pwa";
+
+const DAY = 60 * 60 * 24;
+
+// Install metadata. Colours match the app's dark background (--background in src/index.css).
+const manifest: Partial<ManifestOptions> = {
+  name: "Bharat Pin",
+  short_name: "BharatPin",
+  description:
+    "Find and share precise locations across India with Bharat Pin. Explore the map and get your Bharat PIN.",
+  theme_color: "#0a0a0a",
+  background_color: "#0a0a0a",
+  display: "standalone",
+  icons: [
+    { src: "/favicon.ico", sizes: "48x48 32x32 16x16", type: "image/x-icon" },
+    { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
+    { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
+    {
+      src: "/maskable-icon-512x512.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "maskable",
+    },
+  ],
+};
+
+// The app shell (JS, CSS, HTML) is precached. These rules cache what the map loads at runtime,
+// so a place the user has already viewed still works offline.
+const runtimeCaching: VitePWAOptions["workbox"]["runtimeCaching"] = [
+  {
+    // India border outline: only the map page needs it, so it is cached on first use, not precached.
+    urlPattern: ({ url }) => url.pathname === "/india-border.json",
+    handler: "StaleWhileRevalidate",
+    options: { cacheName: "india-border" },
+  },
+  {
+    // Map tiles. OSM sends `Cache-Control: no-cache`, so go to the network while online and fall
+    // back to tiles seen in the last 30 days when offline or slow.
+    urlPattern: ({ url }) => url.origin === "https://tile.openstreetmap.org",
+    handler: "NetworkFirst",
+    options: {
+      cacheName: "osm-tiles",
+      networkTimeoutSeconds: 3,
+      expiration: { maxEntries: 1000, maxAgeSeconds: 30 * DAY },
+      cacheableResponse: { statuses: [200] },
+    },
+  },
+  {
+    // Reverse-geocoded addresses for places already looked up.
+    urlPattern: ({ url }) => url.origin === "https://nominatim.openstreetmap.org",
+    handler: "NetworkFirst",
+    options: {
+      cacheName: "nominatim-api",
+      networkTimeoutSeconds: 5,
+      expiration: { maxEntries: 100, maxAgeSeconds: DAY },
+      cacheableResponse: { statuses: [200] },
+    },
+  },
+];
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -11,80 +69,12 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png"],
-      manifest: {
-        name: "Bharat Pin",
-        short_name: "BharatPin",
-        description:
-          "Find and share precise locations across India with Bharat Pin. Explore the map and get your Bharat PIN.",
-        theme_color: "#1976d2",
-        background_color: "#ffffff",
-        display: "standalone",
-        icons: [
-          {
-            src: "/favicon.ico",
-            sizes: "48x48 32x32 16x16",
-            type: "image/x-icon",
-          },
-          {
-            src: "/pwa-192x192.png",
-            sizes: "192x192",
-            type: "image/png",
-          },
-          {
-            src: "/pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
-          {
-            src: "/maskable-icon-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable",
-          },
-        ],
-      },
-      workbox: {
-        runtimeCaching: [
-          {
-            // Fetched only on the map page; cached after the first visit so the border shows offline.
-            urlPattern: ({ url }) => url.pathname === "/india-border.json",
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: "india-border" },
-          },
-          {
-            urlPattern: /^https:\/\/[a-c]\.tile\.openstreetmap\.org\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "osm-tiles",
-              expiration: {
-                maxEntries: 1000,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/nominatim\.openstreetmap\.org\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "nominatim-api",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24, // 24 hours
-              },
-              networkTimeoutSeconds: 5,
-            },
-          },
-        ],
-      },
+      manifest,
+      workbox: { runtimeCaching },
     }),
   ],
-  optimizeDeps: {
-    include: ["leaflet"],
-  },
   resolve: {
+    // Reads the "@/*" alias from tsconfig.app.json.
     tsconfigPaths: true,
   },
 });

@@ -35,7 +35,10 @@ export default function MapWrapper({
       <MapUpdater center={center} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        // CORS-mode requests give the service worker readable 200 responses instead of opaque
+        // ones, which Chrome counts as ~7 MB each against the storage quota.
+        crossOrigin=""
       />
       {children}
     </MapContainer>

@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { MapPin, Copy, CircleCheckBig, X } from "lucide-react";
 import { useAddress } from "../../hooks/useAddress";
+import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import AddressDetails from "./AddressDetails";
 import type { PinLocation } from "../../types";
 
@@ -11,22 +11,12 @@ export default function DigipinPopup({
   location: PinLocation;
   onClose: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyToClipboard(1500);
   const {
     data: address,
     isPending,
     isError,
   } = useAddress(location.lat, location.lng);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(location.digiPin);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch (err) {
-      console.error("Copy failed:", err);
-    }
-  };
 
   return (
     <div className="instant-digipin-overlay p-3 sm:p-4 max-w-sm sm:max-w-md">
@@ -58,7 +48,7 @@ export default function DigipinPopup({
           </div>
         </div>
         <button
-          onClick={handleCopy}
+          onClick={() => copy(location.digiPin)}
           className="mt-2 flex items-center gap-1.5 mx-auto px-2.5 py-1.5 bg-purple-100 hover:bg-purple-200 text-red-700 rounded-md transition-colors text-xs font-medium"
           aria-label="Copy DIGIPIN"
         >
@@ -89,7 +79,7 @@ export default function DigipinPopup({
         </div>
       )}
 
-      {isError && (
+      {(isError || address === null) && (
         <div className="text-center text-gray-500 text-xs py-2">
           Address not found
         </div>
