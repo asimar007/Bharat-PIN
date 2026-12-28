@@ -6,6 +6,8 @@ export type Address = {
   neighbourhood?: string;
   state_district?: string;
   city?: string;
+  town?: string;
+  village?: string;
   postcode?: string;
   state?: string;
 };
@@ -24,6 +26,10 @@ export function useAddress(lat: number, lng: number) {
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
+    // Offline, still ask: the service worker may have this address, and if not the lookup
+    // fails instead of loading forever. Then try again once back online.
+    networkMode: "always",
+    refetchOnReconnect: true,
     // Retry network errors, timeouts and 5xx only. A 4xx won't change, and retrying a 429
     // only digs deeper into Nominatim's 1 request/second limit.
     retry: (failureCount, error) =>

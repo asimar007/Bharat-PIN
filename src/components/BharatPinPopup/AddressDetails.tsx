@@ -24,13 +24,18 @@ const DetailItem = ({ icon, label, value, iconColor }: DetailItemProps) => {
 };
 
 export default function AddressDetails({ address }: { address: Address }) {
-  //console.log(address);
   return (
     <div className="bg-gray-50 rounded-lg p-2 space-y-1">
       <DetailItem
         icon={House}
         label="Town"
-        value={address.county || address.neighbourhood}
+        value={
+          address.city ||
+          address.town ||
+          address.village ||
+          address.county ||
+          address.neighbourhood
+        }
         iconColor="text-gray-600"
       />
       <DetailItem
