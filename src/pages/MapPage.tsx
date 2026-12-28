@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import "leaflet/dist/leaflet.css";
+import "../utils/leafletIconFix";
 import { useSearchParams } from "react-router";
 import { getDigiPin, tryGetDigiPin, decodeDigiPin } from "../utils/digipin";
 import { useIndiaBorder } from "../hooks/useIndiaBorder";

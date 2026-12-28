@@ -1,7 +1,5 @@
 "use client";
-import { useRef } from "react";
 import { motion as Motion } from "motion/react";
-import DottedMap from "dotted-map";
 import type { LatLng } from "@/types";
 
 type Point = { x: number; y: number };
@@ -13,16 +11,6 @@ export default function WorldMap({
   dots?: { start: LatLng; end: LatLng }[];
   lineColor?: string;
 }) {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const map = new DottedMap({ height: 100, grid: "diagonal" });
-
-  const svgMap = map.getSVG({
-    radius: 0.22,
-    color: "#FFFFFF40",
-    shape: "circle",
-    backgroundColor: "transparent",
-  });
-
   const projectPoint = (lat: number, lng: number): Point => {
     const x = (lng + 180) * (800 / 360);
     const y = (90 - lat) * (400 / 180);
@@ -38,7 +26,9 @@ export default function WorldMap({
   return (
     <div className="w-full aspect-[2/1] bg-transparent rounded-lg relative font-sans">
       <img
-        src={`data:image/svg+xml;utf8,${encodeURIComponent(svgMap)}`}
+        // Pre-rendered once with dotted-map ({ height: 100, grid: "diagonal" }, radius 0.22,
+        // color #FFFFFF40, circle); building it at runtime froze the page for seconds.
+        src="/world-dots.svg"
         className="h-full w-full [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)] pointer-events-none select-none"
         alt="world map"
         height="495"
@@ -46,7 +36,6 @@ export default function WorldMap({
         draggable={false}
       />
       <svg
-        ref={svgRef}
         viewBox="0 0 800 400"
         className="w-full h-full absolute inset-0 pointer-events-none select-none"
       >

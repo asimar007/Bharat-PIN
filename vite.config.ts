@@ -46,6 +46,12 @@ export default defineConfig({
       workbox: {
         runtimeCaching: [
           {
+            // Fetched only on the map page; cached after the first visit so the border shows offline.
+            urlPattern: ({ url }) => url.pathname === "/india-border.json",
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "india-border" },
+          },
+          {
             urlPattern: /^https:\/\/[a-c]\.tile\.openstreetmap\.org\/.*/i,
             handler: "CacheFirst",
             options: {

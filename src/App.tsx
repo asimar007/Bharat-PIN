@@ -1,14 +1,17 @@
-import "./utils/leafletIconFix";
-import "leaflet/dist/leaflet.css";
-import MapPage from "./pages/MapPage";
-import HomePage from "./pages/HomePage";
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
+
+// One chunk per page: a shared /map link should not download the home page's globe and animations.
+const HomePage = lazy(() => import("./pages/HomePage"));
+const MapPage = lazy(() => import("./pages/MapPage"));
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/map" element={<MapPage />} />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/map" element={<MapPage />} />
+      </Routes>
+    </Suspense>
   );
 }
