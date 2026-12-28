@@ -87,6 +87,6 @@ Bharat-Pin provides a logical and precise address reference system by
 ```bash
 git clone https://github.com/asimar007/Bharat-PIN.git
 cd Bharat-PIN
-npm install
-npm run dev
+bun install
+bun run dev
 ```
