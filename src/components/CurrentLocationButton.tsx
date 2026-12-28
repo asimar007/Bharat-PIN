@@ -1,4 +1,3 @@
-import React from "react";
 import { useMapEvents } from "react-leaflet";
 import { LocateFixed } from "lucide-react";
 import type { ErrorEvent } from "leaflet";
@@ -7,7 +6,8 @@ import type { LatLng } from "../types";
 export type LocationError = { message: string; code: number };
 
 type Props = {
-  onLocationFound: (latlng: LatLng) => void;
+  /** `accuracy` is the browser's own estimate, in metres. */
+  onLocationFound: (latlng: LatLng, accuracy: number) => void;
   onLocationError: (error: LocationError) => void;
 };
 
@@ -16,7 +16,7 @@ const CurrentLocationButton = ({ onLocationFound, onLocationError }: Props) => {
   // The map flies to the new position through MapWrapper when MapPage moves its center.
   const map = useMapEvents({
     locationfound(e) {
-      onLocationFound(e.latlng);
+      onLocationFound(e.latlng, e.accuracy);
     },
     locationerror(e) {
       onLocationError({ message: getErrorMessage(e), code: e.code });
@@ -26,24 +26,21 @@ const CurrentLocationButton = ({ onLocationFound, onLocationError }: Props) => {
   const getErrorMessage = (error: ErrorEvent) => {
     switch (error.code) {
       case 1:
-        return "Location access denied. Using default location.";
+        return "Location access denied.";
       case 2:
-        return "Location unavailable. Using default location.";
+        return "Location unavailable.";
       case 3:
-        return "Location request timed out. Using default location.";
+        return "Location request timed out.";
       default:
-        return "Unable to get your location. Using default location.";
+        return "Unable to get your location.";
     }
   };
 
-  const locateUser = (e: React.MouseEvent) => {
-    e.stopPropagation();
-
+  const locateUser = () => {
     // First check if geolocation is supported
     if (!navigator.geolocation) {
       onLocationError({
-        message:
-          "Geolocation is not supported by your browser. Using default location.",
+        message: "Geolocation is not supported by your browser.",
         code: 0,
       });
       return;
@@ -68,10 +65,7 @@ const CurrentLocationButton = ({ onLocationFound, onLocationError }: Props) => {
     >
       <button
         id="current-location-button"
-        onClick={(e) => {
-          e.stopPropagation();
-          locateUser(e);
-        }}
+        onClick={locateUser}
         className="bg-white p-3 rounded-full shadow-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
         title="Find My Location"
       >

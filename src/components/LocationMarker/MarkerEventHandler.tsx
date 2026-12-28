@@ -11,13 +11,9 @@ export default function MarkerEventHandler({
 }) {
   useMapEvents({
     click(e) {
-      const target = e.originalEvent.target as HTMLElement;
-      if (
-        target.id === "current-location-button" ||
-        target.closest("#current-location-button")
-      ) {
-        return;
-      }
+      // The locate button sits inside the map, so its clicks arrive here too.
+      const target = e.originalEvent.target as Element;
+      if (target.closest("#current-location-button")) return;
 
       const digiPin = tryGetDigiPin(e.latlng.lat, e.latlng.lng);
       if (!digiPin) {

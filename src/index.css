@@ -47,15 +47,6 @@ html {
   box-sizing: border-box;
 }
 
-/* Custom marker animation */
-.leaflet-marker-icon {
-  transition: all 0.3s ease;
-}
-
-.leaflet-marker-icon:hover {
-  transform: scale(1.1);
-}
-
 /* Popup animation */
 .instant-popup .leaflet-popup-content-wrapper {
   animation: popupSlideIn 0.3s ease-out;
@@ -106,6 +97,14 @@ html {
   /* Ensure popup doesn't go off screen */
   .leaflet-popup-content-wrapper {
     max-height: 60vh;
+    overflow-y: auto;
+  }
+}
+
+/* Phones held sideways: the map is too low for the whole popup, so its content scrolls */
+@media (max-height: 500px) {
+  .leaflet-popup-content-wrapper {
+    max-height: 45vh;
     overflow-y: auto;
   }
 }

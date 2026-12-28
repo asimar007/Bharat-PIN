@@ -20,7 +20,7 @@ export default function OfflineIndicator() {
   if (!isOffline) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 bg-slate-900 text-white px-4 py-2 flex items-center justify-center gap-2 shadow-md animate-in slide-in-from-top duration-300">
+    <div className="flex-shrink-0 bg-slate-900 text-white px-4 py-2 flex items-center justify-center gap-2 shadow-md animate-in slide-in-from-top duration-300">
       <WifiOff className="w-4 h-4" />
       <span className="text-sm font-medium">
         You are offline. Showing cached maps.

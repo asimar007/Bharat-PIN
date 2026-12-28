@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "leaflet/dist/leaflet.css";
 import "../utils/leafletIconFix";
 import { useSearchParams } from "react-router";
@@ -23,32 +23,31 @@ const initialLocation: PinLocation = {
 };
 const OUT_OF_RANGE_MESSAGE =
   "This place is outside the Bharat PIN area (India). Pick a location in India.";
+// A PIN cell is about 4 m wide. Above this many metres the user should check the marker.
+const ROUGH_ACCURACY = 50;
+
+/** Where the map opens: at the PIN of a shared link (/map?pin=...), otherwise in Delhi. */
+function getStart(pin: string | null): {
+  location: PinLocation;
+  error: string | null;
+} {
+  if (!pin) return { location: initialLocation, error: null };
+  try {
+    return { location: decodeDigiPin(pin), error: null };
+  } catch (err) {
+    console.error("Invalid PIN from URL:", err);
+    return { location: initialLocation, error: "Invalid PIN link provided" };
+  }
+}
 
 export default function MapPage() {
   const { data: indiaBorderGeoJSON } = useIndiaBorder();
-  const [selectedLocation, setSelectedLocation] = useState<PinLocation | null>(
-    initialLocation
-  );
-  const [mapPosition, setMapPosition] = useState(initialPosition);
-  const [locationError, setLocationError] = useState<string | null>(null);
-  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [searchParams] = useSearchParams();
-
-  useEffect(() => {
-    const pin = searchParams.get("pin");
-    if (pin) {
-      try {
-        const location = decodeDigiPin(pin);
-
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- sync map to ?pin= URL param
-        setSelectedLocation(location);
-        setMapPosition({ lat: location.lat, lng: location.lng });
-      } catch (err) {
-        console.error("Invalid PIN from URL:", err);
-        setLocationError("Invalid PIN link provided");
-      }
-    }
-  }, [searchParams]);
+  const [start] = useState(() => getStart(searchParams.get("pin")));
+  const [selectedLocation, setSelectedLocation] = useState(start.location);
+  const [mapPosition, setMapPosition] = useState<LatLng>(start.location);
+  const [locationError, setLocationError] = useState(start.error);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   // Every new selection clears the previous error banner.
   const selectLocation = (location: PinLocation) => {
@@ -56,7 +55,7 @@ export default function MapPage() {
     setSelectedLocation(location);
   };
 
-  const handleLocationFound = (latlng: LatLng) => {
+  const handleLocationFound = (latlng: LatLng, accuracy: number) => {
     const digiPin = tryGetDigiPin(latlng.lat, latlng.lng);
     if (!digiPin) {
       setLocationError(OUT_OF_RANGE_MESSAGE);
@@ -64,13 +63,17 @@ export default function MapPage() {
     }
     selectLocation({ lat: latlng.lat, lng: latlng.lng, digiPin });
     setMapPosition({ lat: latlng.lat, lng: latlng.lng });
+    if (accuracy > ROUGH_ACCURACY) {
+      const metres = Math.round(accuracy).toLocaleString("en-IN");
+      setLocationError(
+        `Your location is only accurate to about ${metres} m. Tap the map to correct it.`
+      );
+    }
   };
 
   const handleLocationError = (error: LocationError) => {
     console.error("Location error:", error);
     setLocationError(error.message);
-    setSelectedLocation(initialLocation);
-    setMapPosition(initialPosition);
   };
 
   return (
@@ -80,6 +83,7 @@ export default function MapPage() {
         description="Explore the interactive map of India and get your unique Bharat PIN for any location. Share and find precise locations easily."
       />
       <div className="fixed inset-0 w-full flex flex-col overflow-hidden">
+        <OfflineIndicator />
         <div className="flex-1 w-full relative min-h-0">
           <MapWrapper center={mapPosition}>
             <IndiaBorderLayer data={indiaBorderGeoJSON} />
@@ -87,7 +91,6 @@ export default function MapPage() {
               location={selectedLocation}
               onSelect={selectLocation}
               onOutOfRange={() => setLocationError(OUT_OF_RANGE_MESSAGE)}
-              onClear={() => setSelectedLocation(null)}
             />
             <CurrentLocationButton
               onLocationFound={handleLocationFound}
@@ -96,21 +99,18 @@ export default function MapPage() {
           </MapWrapper>
 
           <ErrorBanner message={locationError} />
-          <OfflineIndicator />
         </div>
 
-        {selectedLocation && (
-          <div className="w-full flex-shrink-0">
-            <StatusBar
-              location={selectedLocation}
-              onSearchLocation={(loc) => {
-                setMapPosition({ lat: loc.lat, lng: loc.lng });
-                selectLocation(loc);
-              }}
-              onShare={() => setIsShareModalOpen(true)}
-            />
-          </div>
-        )}
+        <div className="w-full flex-shrink-0">
+          <StatusBar
+            location={selectedLocation}
+            onSearchLocation={(loc) => {
+              setMapPosition({ lat: loc.lat, lng: loc.lng });
+              selectLocation(loc);
+            }}
+            onShare={() => setIsShareModalOpen(true)}
+          />
+        </div>
         <ShareModal
           isOpen={isShareModalOpen}
           onClose={() => setIsShareModalOpen(false)}

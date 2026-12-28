@@ -1,4 +1,5 @@
-import { MapPin, Copy, CircleCheckBig, X } from "lucide-react";
+import { useEffect } from "react";
+import { MapPin, Copy, CircleCheckBig } from "lucide-react";
 import { useAddress } from "../../hooks/useAddress";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import AddressDetails from "./AddressDetails";
@@ -6,10 +7,10 @@ import type { PinLocation } from "../../types";
 
 export default function DigipinPopup({
   location,
-  onClose,
+  onResize,
 }: {
   location: PinLocation;
-  onClose: () => void;
+  onResize: () => void;
 }) {
   const { copied, copy } = useCopyToClipboard(1500);
   const {
@@ -18,26 +19,14 @@ export default function DigipinPopup({
     isError,
   } = useAddress(location.lat, location.lng);
 
+  useEffect(onResize, [onResize, address, isError]);
+
   return (
     <div className="instant-digipin-overlay p-3 sm:p-4 max-w-sm sm:max-w-md">
       {/* Header */}
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          <MapPin className="w-4 h-4 text-green-700 flex-shrink-0" />
-          <span className="font-bold text-gray-800 text-sm truncate">
-            Bharat PIN
-          </span>
-        </div>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-          className="p-1 hover:bg-gray-100 rounded-full flex-shrink-0"
-          title="Close"
-        >
-          <X className="w-4 h-4 text-gray-500" />
-        </button>
+      <div className="flex items-center gap-1.5 mb-2">
+        <MapPin className="w-4 h-4 text-green-700 flex-shrink-0" />
+        <span className="font-bold text-gray-800 text-sm">Bharat PIN</span>
       </div>
 
       {/* DigiPin Display + Copy Button */}

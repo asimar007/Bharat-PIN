@@ -2,14 +2,25 @@ import { useEffect } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import type { LatLng } from "../types";
 
+const DEFAULT_ZOOM = 13;
+
 const MapUpdater = ({ center }: { center: LatLng }) => {
   const map = useMap();
 
   useEffect(() => {
-    map.flyTo([center.lat, center.lng], map.getZoom(), {
+    // Keep a closer zoom, but never a wider one: mid-flight, getZoom() is a passing low value.
+    const zoom = Math.max(DEFAULT_ZOOM, Math.round(map.getZoom()));
+    map.flyTo([center.lat, center.lng], zoom, {
       duration: 2, // Smooth animation
     });
   }, [center, map]);
+
+  // Leaflet only notices window resizes, but the bars above and below the map also resize it.
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
 
   return null;
 };
@@ -24,12 +35,12 @@ export default function MapWrapper({
   return (
     <MapContainer
       center={[center.lat, center.lng]}
-      zoom={13}
+      zoom={DEFAULT_ZOOM}
       className="h-full w-full z-0"
-      zoomControl={false}
       touchZoom={true}
       scrollWheelZoom={true}
-      doubleClickZoom={true}
+      // Each click picks a place, so a double-click must not also zoom.
+      doubleClickZoom={false}
       dragging={true}
     >
       <MapUpdater center={center} />
