@@ -9,8 +9,17 @@ describe("digipin", () => {
     expect(getDigiPin(DAK_BHAWAN.lat, DAK_BHAWAN.lng)).toBe(DAK_BHAWAN.pin);
   });
 
-  test("decodes back to the same cell, in any case and with or without dashes", () => {
-    for (const input of [DAK_BHAWAN.pin, "39j-49l-l8t4", "39J49LL8T4"]) {
+  // One known PIN uses only some of the 16 letters, so a swapped pair elsewhere would go unnoticed.
+  test("uses India Post's letter for each of the 16 top-level cells", () => {
+    let letters = "";
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 4; col++)
+        letters += getDigiPin(38.5 - 9 * (row + 0.5), 63.5 + 9 * (col + 0.5))[0];
+    expect(letters).toBe("FC98J327K456LMPT");
+  });
+
+  test("decodes back to the same cell, in any case and with dashes, spaces or neither", () => {
+    for (const input of [DAK_BHAWAN.pin, "39j-49l-l8t4", "39J49LL8T4", " 39J 49L L8T4 "]) {
       const loc = decodeDigiPin(input);
       expect(loc.digiPin).toBe(DAK_BHAWAN.pin);
       expect(Math.abs(loc.lat - DAK_BHAWAN.lat)).toBeLessThan(0.0001);

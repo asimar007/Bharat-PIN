@@ -62,9 +62,9 @@ export function tryGetDigiPin(lat: number, lon: number): string | null {
   }
 }
 
-/** Decodes a DIGIPIN (any case, dashes optional) to the centre of its cell and the formatted PIN. */
+/** Decodes a DIGIPIN (any case, dashes and spaces optional) to the centre of its cell and the formatted PIN. */
 export function decodeDigiPin(digiPin: string): PinLocation {
-  const pin = digiPin.replace(/-/g, "").toUpperCase();
+  const pin = digiPin.replace(/[-\s]/g, "").toUpperCase();
   if (pin.length !== 10) throw new Error("Invalid DIGIPIN");
 
   let minLat = BOUNDS.minLat;
