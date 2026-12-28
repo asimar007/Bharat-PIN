@@ -29,7 +29,6 @@ export default function LocationMarker({
           closeOnClick={false}
           maxWidth={320}
           minWidth={240}
-          autoPan={true}
           autoPanPadding={[15, 15]}
           keepInView={true}
         >

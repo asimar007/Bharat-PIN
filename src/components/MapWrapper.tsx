@@ -37,11 +37,8 @@ export default function MapWrapper({
       center={[center.lat, center.lng]}
       zoom={DEFAULT_ZOOM}
       className="h-full w-full z-0"
-      touchZoom={true}
-      scrollWheelZoom={true}
       // Each click picks a place, so a double-click must not also zoom.
       doubleClickZoom={false}
-      dragging={true}
     >
       <MapUpdater center={center} />
       <TileLayer
