@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg"],
+      includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png"],
       manifest: {
         name: "Bharat Pin",
         short_name: "BharatPin",
@@ -22,7 +22,7 @@ export default defineConfig({
         icons: [
           {
             src: "/favicon.ico",
-            sizes: "64x64 32x32 24x24 16x16",
+            sizes: "48x48 32x32 16x16",
             type: "image/x-icon",
           },
           {
@@ -34,6 +34,12 @@ export default defineConfig({
             src: "/pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
+          },
+          {
+            src: "/maskable-icon-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
           },
         ],
       },
