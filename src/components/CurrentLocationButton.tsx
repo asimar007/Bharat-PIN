@@ -1,7 +1,7 @@
 import React from "react";
-import { useMap } from "react-leaflet";
+import { useMapEvents } from "react-leaflet";
 import { LocateFixed } from "lucide-react";
-import type { ErrorEvent, LocationEvent } from "leaflet";
+import type { ErrorEvent } from "leaflet";
 import type { LatLng } from "../types";
 
 export type LocationError = { message: string; code: number };
@@ -12,7 +12,16 @@ type Props = {
 };
 
 const CurrentLocationButton = ({ onLocationFound, onLocationError }: Props) => {
-  const map = useMap();
+  // Listen once for the component's lifetime; listening per tap stacked up handlers.
+  // The map flies to the new position through MapWrapper when MapPage moves its center.
+  const map = useMapEvents({
+    locationfound(e) {
+      onLocationFound(e.latlng);
+    },
+    locationerror(e) {
+      onLocationError({ message: getErrorMessage(e), code: e.code });
+    },
+  });
 
   const getErrorMessage = (error: ErrorEvent) => {
     switch (error.code) {
@@ -40,22 +49,12 @@ const CurrentLocationButton = ({ onLocationFound, onLocationError }: Props) => {
       return;
     }
 
-    // Request location with options
-    map
-      .locate({
-        setView: false,
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
-      })
-      .on("locationfound", function (e: LocationEvent) {
-        onLocationFound(e.latlng);
-        map.flyTo(e.latlng, map.getZoom());
-      })
-      .on("locationerror", function (e: ErrorEvent) {
-        const errorMessage = getErrorMessage(e);
-        onLocationError({ message: errorMessage, code: e.code });
-      });
+    map.locate({
+      setView: false,
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0,
+    });
   };
 
   return (

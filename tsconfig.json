@@ -16,5 +16,7 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  // Tests run under `bun test`, which has its own types.
+  "exclude": ["src/**/*.test.ts"]
 }

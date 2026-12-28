@@ -1,11 +1,13 @@
 import { useMapEvents } from "react-leaflet";
-import { getDigiPin } from "../../utils/digipin";
+import { tryGetDigiPin } from "../../utils/digipin";
 import type { PinLocation } from "../../types";
 
 export default function MarkerEventHandler({
   onSelect,
+  onOutOfRange,
 }: {
   onSelect: (location: PinLocation) => void;
+  onOutOfRange: () => void;
 }) {
   useMapEvents({
     click(e) {
@@ -17,11 +19,10 @@ export default function MarkerEventHandler({
         return;
       }
 
-      let digiPin;
-      try {
-        digiPin = getDigiPin(e.latlng.lat, e.latlng.lng);
-      } catch {
-        digiPin = "Out of range";
+      const digiPin = tryGetDigiPin(e.latlng.lat, e.latlng.lng);
+      if (!digiPin) {
+        onOutOfRange();
+        return;
       }
 
       onSelect({

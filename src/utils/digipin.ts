@@ -1,3 +1,5 @@
+import type { PinLocation } from "../types";
+
 const DIGIPIN_GRID = [
   ["F", "C", "9", "8"],
   ["J", "3", "2", "7"],
@@ -51,8 +53,18 @@ export function getDigiPin(lat: number, lon: number): string {
   return digiPin;
 }
 
-export function getLatLngFromDigiPin(digiPin: string) {
-  const pin = digiPin.replace(/-/g, "");
+/** Like getDigiPin, but returns null for points outside the DIGIPIN grid instead of throwing. */
+export function tryGetDigiPin(lat: number, lon: number): string | null {
+  try {
+    return getDigiPin(lat, lon);
+  } catch {
+    return null;
+  }
+}
+
+/** Decodes a DIGIPIN (any case, dashes optional) to the centre of its cell and the formatted PIN. */
+export function decodeDigiPin(digiPin: string): PinLocation {
+  const pin = digiPin.replace(/-/g, "").toUpperCase();
   if (pin.length !== 10) throw new Error("Invalid DIGIPIN");
 
   let minLat = BOUNDS.minLat;
@@ -96,11 +108,9 @@ export function getLatLngFromDigiPin(digiPin: string) {
     maxLon = lon2;
   }
 
-  const centerLat = (minLat + maxLat) / 2;
-  const centerLon = (minLon + maxLon) / 2;
-
   return {
-    latitude: centerLat.toFixed(6),
-    longitude: centerLon.toFixed(6),
+    lat: (minLat + maxLat) / 2,
+    lng: (minLon + maxLon) / 2,
+    digiPin: `${pin.slice(0, 3)}-${pin.slice(3, 6)}-${pin.slice(6)}`,
   };
 }

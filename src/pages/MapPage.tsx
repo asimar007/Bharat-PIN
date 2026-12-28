@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
-import { getDigiPin, getLatLngFromDigiPin } from "../utils/digipin";
+import { getDigiPin, tryGetDigiPin, decodeDigiPin } from "../utils/digipin";
 import { useIndiaBorder } from "../hooks/useIndiaBorder";
 import MapWrapper from "../components/MapWrapper";
 import IndiaBorderLayer from "../components/IndiaBorderLayer";
@@ -15,15 +15,18 @@ import type { LocationError } from "../components/CurrentLocationButton";
 import type { LatLng, PinLocation } from "../types";
 
 const initialPosition = { lat: 28.6448, lng: 77.216721 }; // Default Location (Delhi)
+const initialLocation: PinLocation = {
+  ...initialPosition,
+  digiPin: getDigiPin(initialPosition.lat, initialPosition.lng),
+};
+const OUT_OF_RANGE_MESSAGE =
+  "This place is outside the Bharat PIN area (India). Pick a location in India.";
 
 export default function MapPage() {
   const { data: indiaBorderGeoJSON } = useIndiaBorder();
-  const initialDigiPin = getDigiPin(initialPosition.lat, initialPosition.lng);
-
-  const [selectedLocation, setSelectedLocation] = useState<PinLocation | null>({
-    ...initialPosition,
-    digiPin: initialDigiPin,
-  });
+  const [selectedLocation, setSelectedLocation] = useState<PinLocation | null>(
+    initialLocation
+  );
   const [mapPosition, setMapPosition] = useState(initialPosition);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -33,14 +36,11 @@ export default function MapPage() {
     const pin = searchParams.get("pin");
     if (pin) {
       try {
-        const coords = getLatLngFromDigiPin(pin);
-        const lat = parseFloat(coords.latitude);
-        const lng = parseFloat(coords.longitude);
-        const location = { lat, lng, digiPin: pin };
+        const location = decodeDigiPin(pin);
 
         // eslint-disable-next-line react-hooks/set-state-in-effect -- sync map to ?pin= URL param
         setSelectedLocation(location);
-        setMapPosition({ lat, lng });
+        setMapPosition({ lat: location.lat, lng: location.lng });
       } catch (err) {
         console.error("Invalid PIN from URL:", err);
         setLocationError("Invalid PIN link provided");
@@ -48,18 +48,26 @@ export default function MapPage() {
     }
   }, [searchParams]);
 
-  const handleLocationFound = (latlng: LatLng) => {
+  // Every new selection clears the previous error banner.
+  const selectLocation = (location: PinLocation) => {
     setLocationError(null);
-    const newDigiPin = getDigiPin(latlng.lat, latlng.lng);
-    setSelectedLocation({ ...latlng, digiPin: newDigiPin });
-    setMapPosition(latlng);
+    setSelectedLocation(location);
+  };
+
+  const handleLocationFound = (latlng: LatLng) => {
+    const digiPin = tryGetDigiPin(latlng.lat, latlng.lng);
+    if (!digiPin) {
+      setLocationError(OUT_OF_RANGE_MESSAGE);
+      return;
+    }
+    selectLocation({ lat: latlng.lat, lng: latlng.lng, digiPin });
+    setMapPosition({ lat: latlng.lat, lng: latlng.lng });
   };
 
   const handleLocationError = (error: LocationError) => {
     console.error("Location error:", error);
     setLocationError(error.message);
-    const defaultPin = getDigiPin(initialPosition.lat, initialPosition.lng);
-    setSelectedLocation({ ...initialPosition, digiPin: defaultPin });
+    setSelectedLocation(initialLocation);
     setMapPosition(initialPosition);
   };
 
@@ -75,7 +83,8 @@ export default function MapPage() {
             <IndiaBorderLayer data={indiaBorderGeoJSON} />
             <LocationMarker
               location={selectedLocation}
-              onSelect={setSelectedLocation}
+              onSelect={selectLocation}
+              onOutOfRange={() => setLocationError(OUT_OF_RANGE_MESSAGE)}
               onClear={() => setSelectedLocation(null)}
             />
             <CurrentLocationButton
@@ -94,7 +103,7 @@ export default function MapPage() {
               location={selectedLocation}
               onSearchLocation={(loc) => {
                 setMapPosition({ lat: loc.lat, lng: loc.lng });
-                setSelectedLocation(loc);
+                selectLocation(loc);
               }}
               onShare={() => setIsShareModalOpen(true)}
             />

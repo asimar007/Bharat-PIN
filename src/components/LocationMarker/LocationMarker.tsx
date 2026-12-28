@@ -7,15 +7,17 @@ import type { PinLocation } from "../../types";
 export default function LocationMarker({
   location,
   onSelect,
+  onOutOfRange,
   onClear,
 }: {
   location: PinLocation | null;
   onSelect: (location: PinLocation) => void;
+  onOutOfRange: () => void;
   onClear: () => void;
 }) {
   return (
     <>
-      <MarkerEventHandler onSelect={onSelect} />
+      <MarkerEventHandler onSelect={onSelect} onOutOfRange={onOutOfRange} />
       {location && (
         <Marker position={[location.lat, location.lng]}>
           <Popup

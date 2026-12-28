@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getLatLngFromDigiPin } from "../../utils/digipin";
+import { decodeDigiPin } from "../../utils/digipin";
 import type { PinLocation } from "../../types";
 
 export default function PinSearchInput({
@@ -21,12 +21,7 @@ export default function PinSearchInput({
     }
 
     try {
-      const coords = getLatLngFromDigiPin(searchPin.trim());
-      onSearch({
-        lat: parseFloat(coords.latitude),
-        lng: parseFloat(coords.longitude),
-        digiPin: searchPin.trim(),
-      });
+      onSearch(decodeDigiPin(searchPin.trim()));
       setSearchPin("");
     } catch (err) {
       console.error("Search error:", err);
