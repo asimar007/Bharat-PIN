@@ -62,7 +62,7 @@ const runtimeCaching: VitePWAOptions["workbox"]["runtimeCaching"] = [
 
 export const pwaOptions: Partial<VitePWAOptions> = {
   registerType: "autoUpdate",
-  includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png"],
+  includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon-180x180.png"],
   manifest,
   workbox: { runtimeCaching },
 };
