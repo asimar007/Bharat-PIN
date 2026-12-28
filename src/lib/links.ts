@@ -1,3 +1,4 @@
+export const SITE_URL = "https://bharat-pin.asimsk.online";
 export const GITHUB_URL = "https://github.com/asimar007/Bharat-PIN";
 
 /** Sections of the home page, linked from the header and the footer. */

@@ -1,11 +1,14 @@
 import { useEffect } from "react";
+import { SITE_URL } from "@/lib/links";
 
 export default function SEO({
   title,
   description,
+  path,
 }: {
   title?: string;
   description?: string;
+  path: string;
 }) {
   useEffect(() => {
     if (title) document.title = title;
@@ -21,5 +24,7 @@ export default function SEO({
       meta.content = description;
     }
   }, [title, description]);
-  return null;
+
+  // React moves this into <head>. index.html has none: it serves every page, so it would be wrong.
+  return <link rel="canonical" href={SITE_URL + path} />;
 }

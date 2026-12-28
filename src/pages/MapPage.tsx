@@ -81,6 +81,7 @@ export default function MapPage() {
       <SEO
         title="Bharat Pin Map - Get Your Bharat PIN Instantly"
         description="Explore the interactive map of India and get your unique Bharat PIN for any location. Share and find precise locations easily."
+        path="/map"
       />
       <div className="fixed inset-0 w-full flex flex-col overflow-hidden">
         <OfflineIndicator />
