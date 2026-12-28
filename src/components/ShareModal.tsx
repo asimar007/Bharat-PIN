@@ -1,16 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
-import { Copy, Share2, X, Check } from "lucide-react";
+import { Check, Copy, MessageCircle, Share2, X } from "lucide-react";
 import { Button } from "./ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "./ui/card";
-import type { PinLocation } from "../types";
-import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
+import type { PinLocation } from "@/types";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 
 export default function ShareModal({
   onClose,
@@ -19,113 +12,98 @@ export default function ShareModal({
   onClose: () => void;
   location: PinLocation;
 }) {
-  const { copied: isCopied, copy } = useCopyToClipboard(2000);
+  const { copied, copy } = useCopyToClipboard(2000);
+  const [shareFailed, setShareFailed] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  // showModal() gives Escape, focus handling and a backdrop. It throws on some browsers if the
-  // dialog is already open, which happens in StrictMode, where effects run twice.
   useEffect(() => {
-    if (!dialogRef.current?.open) dialogRef.current?.showModal();
+    dialogRef.current?.showModal();
   }, []);
 
-  const appUrl = window.location.origin;
-  const shareUrl = `${appUrl}/map?pin=${location.digiPin}`;
-  const shareText = `Find my location on Bharat Pin: ${location.digiPin}`;
-
-  const shareOnWhatsApp = () => {
-    const url = `https://wa.me/?text=${encodeURIComponent(
-      shareText + " " + shareUrl
-    )}`;
-    window.open(url, "_blank");
-  };
-
-  const shareOnTwitter = () => {
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      shareText
-    )}&url=${encodeURIComponent(shareUrl)}`;
-    window.open(url, "_blank");
+  const url = `${window.location.origin}/map?pin=${location.digiPin}`;
+  const text = `Find this location on Bharat PIN (${location.digiPin})`;
+  const share = async () => {
+    setShareFailed(false);
+    try {
+      await navigator.share({ title: "Bharat PIN", text, url });
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setShareFailed(true);
+      }
+    }
   };
 
   return (
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      // The dialog's padding and backdrop count as the dialog itself; the card does not.
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
       aria-labelledby="share-title"
-      className="m-auto max-h-full w-full max-w-120 bg-transparent p-4 backdrop:bg-black/50 backdrop:backdrop-blur-sm animate-in fade-in duration-200"
+      className="m-auto max-h-[92dvh] w-[min(400px,92vw)] rounded-3xl shadow-2xl backdrop:bg-slate-950/40 backdrop:backdrop-blur-sm"
     >
-      <div className="relative">
+      <div className="relative p-5 text-center sm:p-7">
         <Button
           variant="ghost"
-          size="icon"
-          className="absolute right-2 top-2 z-10 text-gray-500 hover:text-black bg-white/50 hover:bg-white rounded-full transition-colors"
+          size="icon-lg"
+          className="absolute top-3 right-3"
           onClick={() => dialogRef.current?.close()}
           aria-label="Close"
         >
-          <X className="h-4 w-4" />
+          <X className="size-5" />
         </Button>
-        <Card className="w-full shadow-2xl border-2 border-black/5">
-          <CardHeader className="text-center pb-2">
-            <CardTitle id="share-title" className="text-2xl font-bold tracking-tight">
-              Share Location
-            </CardTitle>
-            <CardDescription className="text-base text-gray-600">
-              Scan to view this location on Bharat Pin
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center gap-6 pt-4">
-            <div className="p-4 bg-white rounded-2xl shadow-sm border border-gray-100">
-              <QRCode
-                value={shareUrl}
-                size={180}
-                style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-                viewBox={`0 0 256 256`}
-              />
-            </div>
+        <h2 id="share-title" className="text-xl font-semibold">Share location</h2>
+        <p className="text-muted-foreground mt-2 text-sm">
+          Scan to open this spot on the map.
+        </p>
+        <div className="mt-5 rounded-2xl bg-sky-50 py-5">
+          <div className="mx-auto w-fit rounded-xl bg-white p-4">
+            <QRCode value={url} size={152} fgColor="#0d111b" title="Bharat PIN map link" />
+          </div>
+          <p className="mt-4 font-mono text-xl font-semibold tracking-wide">
+            {location.digiPin}
+          </p>
+        </div>
 
-            <div className="text-center space-y-2">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest">
-                Bharat PIN
-              </p>
-              <div className="inline-block px-4 py-1.5 bg-black text-white rounded-lg font-mono text-2xl font-bold tracking-wider">
-                {location.digiPin}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 w-full mt-2">
-              <Button
-                onClick={() => copy(shareUrl)}
-                variant="outline"
-                className="flex items-center gap-2 border-2 h-11 hover:bg-gray-50 hover:text-black transition-all"
-              >
-                {isCopied ? (
-                  <Check className="w-4 h-4" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-                {isCopied ? "Copied" : "Copy Link"}
-              </Button>
-              <Button
-                onClick={shareOnWhatsApp}
-                className="bg-black hover:bg-gray-800 text-white flex items-center gap-2 h-11 transition-all"
-              >
-                <Share2 className="w-4 h-4" />
-                WhatsApp
-              </Button>
-              <Button
-                onClick={shareOnTwitter}
-                variant="outline"
-                className="col-span-2 border-2 h-11 hover:bg-gray-50 hover:text-black transition-all flex items-center gap-2"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-                Share on X
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <Button
+            onClick={() => copy(url)}
+            className="col-span-2 h-11"
+            aria-live="polite"
+          >
+            {copied ? <Check /> : <Copy />}
+            {copied ? "Link copied" : "Copy link"}
+          </Button>
+          <Button asChild variant="outline" className="h-11">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle /> WhatsApp
+            </a>
+          </Button>
+          <Button asChild variant="outline" className="h-11">
+            <a
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Share on X
+            </a>
+          </Button>
+          {typeof navigator.share === "function" && (
+            <Button onClick={share} variant="secondary" className="col-span-2 h-11">
+              <Share2 /> More sharing options
+            </Button>
+          )}
+        </div>
+        {shareFailed && (
+          <p role="alert" className="mt-2 text-sm text-red-700">
+            Sharing unavailable. Copy the link instead.
+          </p>
+        )}
       </div>
     </dialog>
   );

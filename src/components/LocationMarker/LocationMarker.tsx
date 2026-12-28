@@ -1,40 +1,40 @@
-import { useCallback, useRef } from "react";
-import type { Popup as LeafletPopup } from "leaflet";
-import { Marker, Popup } from "react-leaflet";
-import DigipinPopup from "../BharatPinPopup/DigipinPopup";
+import { divIcon } from "leaflet";
+import { Marker } from "react-leaflet";
 import MarkerEventHandler from "./MarkerEventHandler";
-import type { PinLocation } from "../../types";
+import type { PinLocation } from "@/types";
 
-export default function LocationMarker({
-  location,
-  onSelect,
-  onOutOfRange,
-}: {
+const pinIcon = divIcon({
+  className: "bharat-marker",
+  html: '<img src="/favicon.svg" width="32" height="32" alt="" />',
+  iconSize: [46, 46],
+  iconAnchor: [23, 52],
+});
+
+type Props = {
   location: PinLocation;
   onSelect: (location: PinLocation) => void;
+  onOpen: () => void;
   onOutOfRange: () => void;
-}) {
-  const popupRef = useRef<LeafletPopup>(null);
-  // The popup grows when the address arrives: let Leaflet pan so its top stays on the map.
-  const fitPopup = useCallback(() => popupRef.current?.update(), []);
+};
 
+export default function LocationMarker({ location, onSelect, onOpen, onOutOfRange }: Props) {
   return (
     <>
       <MarkerEventHandler onSelect={onSelect} onOutOfRange={onOutOfRange} />
-      <Marker position={[location.lat, location.lng]}>
-        <Popup
-          ref={popupRef}
-          className="instant-popup"
-          autoClose={false}
-          closeOnClick={false}
-          maxWidth={320}
-          minWidth={240}
-          autoPanPadding={[15, 15]}
-          keepInView={true}
-        >
-          <DigipinPopup location={location} onResize={fitPopup} />
-        </Popup>
-      </Marker>
+      <Marker
+        icon={pinIcon}
+        title="Show address for selected location"
+        position={[location.lat, location.lng]}
+        eventHandlers={{
+          click: onOpen,
+          keydown: ({ originalEvent }) => {
+            if (originalEvent.key === "Enter" || originalEvent.key === " ") {
+              originalEvent.preventDefault();
+              onOpen();
+            }
+          },
+        }}
+      />
     </>
   );
 }

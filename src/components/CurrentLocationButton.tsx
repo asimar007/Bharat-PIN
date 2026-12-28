@@ -1,78 +1,67 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Control, DomEvent } from "leaflet";
 import { useMapEvents } from "react-leaflet";
-import { LocateFixed } from "lucide-react";
-import type { ErrorEvent } from "leaflet";
-import type { LatLng } from "../types";
+import { LoaderCircle, LocateFixed } from "lucide-react";
+import type { LatLng } from "@/types";
 
 export type LocationError = { message: string; code: number };
 
 type Props = {
-  /** `accuracy` is the browser's own estimate, in metres. */
   onLocationFound: (latlng: LatLng, accuracy: number) => void;
   onLocationError: (error: LocationError) => void;
 };
 
-const CurrentLocationButton = ({ onLocationFound, onLocationError }: Props) => {
-  // Listen once for the component's lifetime; listening per tap stacked up handlers.
-  // The map flies to the new position through MapWrapper when MapPage moves its center.
+const messages: Record<number, string> = {
+  1: "Location access denied. Allow location in your browser or tap the map.",
+  2: "Location unavailable. Tap the map to choose a spot.",
+  3: "Location request timed out. Try again.",
+};
+
+export default function CurrentLocationButton({ onLocationFound, onLocationError }: Props) {
+  const [locating, setLocating] = useState(false);
+  const [container] = useState(() => document.createElement("div"));
   const map = useMapEvents({
-    locationfound(e) {
-      onLocationFound(e.latlng, e.accuracy);
+    locationfound(event) {
+      setLocating(false);
+      onLocationFound(event.latlng, event.accuracy);
     },
-    locationerror(e) {
-      onLocationError({ message: getErrorMessage(e), code: e.code });
+    locationerror({ code }) {
+      setLocating(false);
+      onLocationError({ code, message: messages[code] ?? "Unable to get your location." });
     },
   });
 
-  const getErrorMessage = (error: ErrorEvent) => {
-    switch (error.code) {
-      case 1:
-        return "Location access denied.";
-      case 2:
-        return "Location unavailable.";
-      case 3:
-        return "Location request timed out.";
-      default:
-        return "Unable to get your location.";
-    }
-  };
+  // Let Leaflet stack this with zoom and attribution, including when credits wrap.
+  useEffect(() => {
+    const control = new Control({ position: "bottomright" });
+    control.onAdd = () => {
+      DomEvent.disableClickPropagation(container);
+      DomEvent.disableScrollPropagation(container);
+      return container;
+    };
+    control.addTo(map);
+    return () => {
+      control.remove();
+      DomEvent.off(container);
+    };
+  }, [container, map]);
 
-  const locateUser = () => {
-    // First check if geolocation is supported
-    if (!navigator.geolocation) {
-      onLocationError({
-        message: "Geolocation is not supported by your browser.",
-        code: 0,
-      });
-      return;
-    }
-
-    map.locate({
-      setView: false,
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0,
-    });
-  };
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: "20px",
-        right: "20px",
-        zIndex: 1000,
+  return createPortal(
+    <button
+      type="button"
+      title="Find My Location"
+      aria-label={locating ? "Finding your location" : "Find My Location"}
+      aria-busy={locating}
+      disabled={locating}
+      className="map-surface grid size-12 place-items-center rounded-full text-sky-700"
+      onClick={() => {
+        setLocating(true);
+        map.locate({ setView: false, enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
       }}
     >
-      <button
-        id="current-location-button"
-        onClick={locateUser}
-        className="bg-white p-3 rounded-full shadow-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        title="Find My Location"
-      >
-        <LocateFixed className="w-6 h-6 text-blue-600" />
-      </button>
-    </div>
+      {locating ? <LoaderCircle className="motion-safe:animate-spin" /> : <LocateFixed />}
+    </button>,
+    container
   );
-};
-
-export default CurrentLocationButton;
+}

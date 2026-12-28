@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, useMap, ZoomControl } from "react-leaflet";
 import type { LatLng } from "../types";
 
 const DEFAULT_ZOOM = 13;
@@ -11,11 +11,12 @@ const MapUpdater = ({ center }: { center: LatLng }) => {
     // Keep a closer zoom, but never a wider one: mid-flight, getZoom() is a passing low value.
     const zoom = Math.max(DEFAULT_ZOOM, Math.round(map.getZoom()));
     map.flyTo([center.lat, center.lng], zoom, {
-      duration: 2, // Smooth animation
+      animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      duration: 1,
     });
   }, [center, map]);
 
-  // Leaflet only notices window resizes, but the bars above and below the map also resize it.
+  // The mobile sheet and offline banner can resize the map without a window resize.
   useEffect(() => {
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(map.getContainer());
@@ -36,11 +37,13 @@ export default function MapWrapper({
     <MapContainer
       center={[center.lat, center.lng]}
       zoom={DEFAULT_ZOOM}
-      className="h-full w-full z-0"
+      zoomControl={false}
+      className="h-full w-full z-0 [container-type:size]"
       // Each click picks a place, so a double-click must not also zoom.
       doubleClickZoom={false}
     >
       <MapUpdater center={center} />
+      <ZoomControl position="bottomright" />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

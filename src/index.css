@@ -15,114 +15,6 @@ html {
   height: 100%;
 }
 
-/* Instant popup styling */
-.instant-popup .leaflet-popup-content-wrapper {
-  border-radius: 12px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
-    0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  min-width: 280px;
-  max-width: 90vw;
-}
-
-.instant-popup .leaflet-popup-content {
-  margin: 0;
-  padding: 0;
-  width: auto !important;
-  max-width: none !important;
-}
-
-.instant-popup .leaflet-popup-tip {
-  background: white;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  border-top: none;
-  border-right: none;
-}
-
-.instant-digipin-overlay {
-  padding: 12px;
-  min-width: 240px;
-  max-width: 100%;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-/* Popup animation */
-.instant-popup .leaflet-popup-content-wrapper {
-  animation: popupSlideIn 0.3s ease-out;
-}
-
-@keyframes popupSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Mobile viewport height fix */
-@supports (height: 100dvh) {
-  .fixed.inset-0 {
-    height: 100dvh;
-  }
-}
-
-/* Safe area support for mobile devices */
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-/* Responsive adjustments */
-@media (max-width: 640px) {
-  .instant-digipin-overlay {
-    padding: 10px;
-    min-width: 240px;
-    max-width: calc(100vw - 40px);
-  }
-
-  .instant-popup .leaflet-popup-content-wrapper {
-    min-width: 240px;
-    max-width: calc(100vw - 40px);
-    margin: 0 auto;
-  }
-
-  /* Better popup positioning on mobile */
-  .leaflet-popup {
-    margin-bottom: 20px;
-  }
-
-  /* Ensure popup doesn't go off screen */
-  .leaflet-popup-content-wrapper {
-    max-height: 60vh;
-    overflow-y: auto;
-  }
-}
-
-/* Phones held sideways: the map is too low for the whole popup, so its content scrolls */
-@media (max-height: 500px) {
-  .leaflet-popup-content-wrapper {
-    max-height: 45vh;
-    overflow-y: auto;
-  }
-}
-
-/* Extra small screens */
-@media (max-width: 480px) {
-  .instant-digipin-overlay {
-    padding: 8px;
-    min-width: 220px;
-    max-width: calc(100vw - 30px);
-  }
-
-  .instant-popup .leaflet-popup-content-wrapper {
-    min-width: 220px;
-    max-width: calc(100vw - 30px);
-  }
-}
-
 @theme inline {
   --font-sans: "Open Runde", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;
@@ -141,8 +33,6 @@ html {
   --shadow-elevated: rgb(0 0 0 / 0.05) 0 1.78px 8px 0,
     rgb(0 0 0 / 0.04) 0 0.89px 2.67px 0;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
@@ -153,11 +43,8 @@ html {
     }
   }
 
-  --color-electric-blue: #0098f2;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -176,8 +63,6 @@ html {
   --radius: 0.75rem;
   --background: #ffffff;
   --foreground: #1e1e1e;
-  --card: #ffffff;
-  --card-foreground: #1e1e1e;
   --primary: #0d111b;
   --primary-foreground: #ffffff;
   --secondary: #f7fafc;

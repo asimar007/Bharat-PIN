@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "leaflet/dist/leaflet.css";
-import "../utils/leafletIconFix";
+import "./map.css";
 import { useSearchParams } from "react-router";
 import { getDigiPin, tryGetDigiPin, decodeDigiPin } from "../utils/digipin";
 import { useIndiaBorder } from "../hooks/useIndiaBorder";
@@ -9,7 +9,8 @@ import IndiaBorderLayer from "../components/IndiaBorderLayer";
 import ShareModal from "../components/ShareModal";
 import LocationMarker from "../components/LocationMarker/LocationMarker";
 import CurrentLocationButton from "../components/CurrentLocationButton";
-import StatusBar from "../components/StatusBar/StatusBar";
+import PinSearchInput from "../components/PinSearchInput";
+import LocationPanel from "../components/LocationPanel/LocationPanel";
 import ErrorBanner from "../components/ErrorBanner";
 import OfflineIndicator from "../components/OfflineIndicator";
 import SEO from "../components/SEO";
@@ -48,10 +49,12 @@ export default function MapPage() {
   const [mapPosition, setMapPosition] = useState<LatLng>(start.location);
   const [locationError, setLocationError] = useState(start.error);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [showAddress, setShowAddress] = useState(false);
 
   // Every new selection clears the previous error banner.
   const selectLocation = (location: PinLocation) => {
     setLocationError(null);
+    setShowAddress(false);
     setSelectedLocation(location);
   };
 
@@ -83,34 +86,41 @@ export default function MapPage() {
         description="Explore the interactive map of India and get your unique Bharat PIN for any location. Share and find precise locations easily."
         path="/map"
       />
-      <div className="fixed inset-0 w-full flex flex-col overflow-hidden">
+      <main className="map-page fixed inset-0 flex flex-col overflow-hidden">
         <OfflineIndicator />
-        <div className="flex-1 w-full relative min-h-0">
-          <MapWrapper center={mapPosition}>
-            <IndiaBorderLayer data={indiaBorderGeoJSON} />
-            <LocationMarker
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="map-tools">
+            <div className="map-search">
+              <PinSearchInput
+                onSearch={(location) => {
+                  setMapPosition(location);
+                  selectLocation(location);
+                }}
+              />
+              <ErrorBanner message={locationError} onDismiss={() => setLocationError(null)} />
+            </div>
+            <LocationPanel
               location={selectedLocation}
-              onSelect={selectLocation}
-              onOutOfRange={() => setLocationError(OUT_OF_RANGE_MESSAGE)}
+              expanded={showAddress}
+              onToggle={() => setShowAddress(!showAddress)}
+              onShare={() => setIsShareModalOpen(true)}
             />
-            <CurrentLocationButton
-              onLocationFound={handleLocationFound}
-              onLocationError={handleLocationError}
-            />
-          </MapWrapper>
-
-          <ErrorBanner message={locationError} />
-        </div>
-
-        <div className="w-full flex-shrink-0">
-          <StatusBar
-            location={selectedLocation}
-            onSearchLocation={(loc) => {
-              setMapPosition({ lat: loc.lat, lng: loc.lng });
-              selectLocation(loc);
-            }}
-            onShare={() => setIsShareModalOpen(true)}
-          />
+          </div>
+          <div className="min-h-0 flex-1">
+            <MapWrapper center={mapPosition}>
+              <IndiaBorderLayer data={indiaBorderGeoJSON} />
+              <LocationMarker
+                location={selectedLocation}
+                onSelect={selectLocation}
+                onOpen={() => setShowAddress(true)}
+                onOutOfRange={() => setLocationError(OUT_OF_RANGE_MESSAGE)}
+              />
+              <CurrentLocationButton
+                onLocationFound={handleLocationFound}
+                onLocationError={handleLocationError}
+              />
+            </MapWrapper>
+          </div>
         </div>
         {isShareModalOpen && (
           <ShareModal
@@ -118,7 +128,7 @@ export default function MapPage() {
             location={selectedLocation}
           />
         )}
-      </div>
+      </main>
     </>
   );
 }
